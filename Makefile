@@ -53,7 +53,10 @@ test: $(TARGET)
 	@for test_file in tests/invalid/*.yaar; do \
 		echo "\n----------------------------------------"; \
 		echo "Running: $$test_file"; \
-		./$(TARGET) $$test_file || true; \
+		./$(TARGET) $$test_file; status=$$?; \
+		if [ $$status -ne 1 ]; then \
+			echo "FAIL: $$test_file should be rejected (exit code $$status)"; exit 1; \
+		fi; \
 	done
 	@echo "\n>>> All Tests Completed! <<<"
 
