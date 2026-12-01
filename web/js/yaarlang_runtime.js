@@ -72,7 +72,9 @@ class YaarLangRuntime {
     }
 
     stripComments(code) {
-        return code.replace(/\/\*[\s\S]*?\*\/|([^:]|^)\/\/.*$/gm, '$1');
+        // String and char literals are matched first so that "//" or "/*" inside them is kept
+        return code.replace(/("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\/\*[\s\S]*?\*\/|\/\/.*/g,
+            (match, literal) => literal || '');
     }
 
     generateASTString(body) {
@@ -203,7 +205,12 @@ class YaarLangRuntime {
 
     executeBody(code) {
         // Safe JavaScript sandbox interpreter mapping YaarLang syntax to execution
-        let jsCode = code
+        // Set literals aside so the keyword rewrites below cannot change their text
+        const literals = [];
+        const maskedCode = code.replace(/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g,
+            literal => `__LITERAL${literals.push(literal) - 1}__`);
+
+        let jsCode = maskedCode
             .replace(/\bbol\s+yaar\s*\((.*?)\);/g, 'printOutput($1);')
             .replace(/\brakh\s+yaar\s+(number|float|char|string|bool)\s+/g, 'let ')
             .replace(/\blist\s+yaar\s+(number|float|char|string|bool)\s+([a-zA-Z0-9_]+)\[(\d+)\];/g, 'let $2 = new Array($3).fill(0);')
@@ -226,6 +233,8 @@ class YaarLangRuntime {
 
         // Parameter type cleanups
         jsCode = jsCode.replace(/\b(number|float|char|string|bool)\s+([a-zA-Z0-9_]+)/g, '$2');
+
+        jsCode = jsCode.replace(/__LITERAL(\d+)__/g, (match, index) => literals[index]);
 
         const printOutput = (val) => {
             if (val === true) val = "pakka";
