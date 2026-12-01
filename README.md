@@ -177,7 +177,7 @@ sudo apt install -y build-essential flex bison make
 ### 2. Build the Compiler
 Clone the repository and compile the native binary:
 ```bash
-git clone https://github.com/Muneeb-Ansari-28/YarLang-Compiler.git
+git clone https://github.com/Burhan-Raza/YarLang-Compiler.git
 cd YarLang-Compiler
 make clean && make
 ```
@@ -339,7 +339,8 @@ python -m http.server 3000
 - **Course:** CS 4031 — Compiler Construction  
 - **Department:** Department of Computer Science  
 - **Institution:** National University of Computer and Emerging Sciences (FAST-NUCES), Faisalabad-Chiniot Campus  
-- **Repository Maintainer:** [Muneeb Ansari](https://github.com/Muneeb-Ansari-28)
+- **Original Repository Maintainer:** [Muneeb Ansari](https://github.com/Muneeb-Ansari-28)
+- **Original Source:** This is a fork of [Muneeb-Ansari-28/YarLang-Compiler](https://github.com/Muneeb-Ansari-28/YarLang-Compiler); see the commit history for the original authors.
 
 ---
 
