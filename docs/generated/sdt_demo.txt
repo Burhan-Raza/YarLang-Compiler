@@ -1,0 +1,111 @@
+
+========================================================
+   SYNTAX-DIRECTED DEFINITION / TRANSLATION DEMO
+========================================================
+Expression: 2 + 3 * (4 - 1) / 2.5
+
+--- SDD 1: S-attributed (bottom-up, every attribute is synthesized) ---
+  Production          Semantic rule
+  E -> E1 + T         E.val = E1.val + T.val ; E.type = widen(E1.type, T.type)
+  E -> E1 - T         E.val = E1.val - T.val ; E.type = widen(E1.type, T.type)
+  E -> T              E.val = T.val          ; E.type = T.type
+  T -> T1 * F         T.val = T1.val * F.val ; T.type = widen(T1.type, F.type)
+  T -> T1 / F         T.val = T1.val / F.val ; (integer division when both are int)
+  T -> T1 % F         T.val = T1.val % F.val
+  T -> F              T.val = F.val          ; T.type = F.type
+  F -> ( E )          F.val = E.val          ; F.type = E.type
+  F -> num            F.val = num.lexval     ; F.type = int or float from the lexeme
+
+--- SDD 2: L-attributed (top-down, after left-recursion elimination) ---
+  E  -> T E'          E'.inh = T.val ; E.val = E'.syn
+  E' -> + T E'1       E'1.inh = E'.inh + T.val ; E'.syn = E'1.syn
+  E' -> - T E'1       E'1.inh = E'.inh - T.val ; E'.syn = E'1.syn
+  E' -> eps           E'.syn = E'.inh
+  T  -> F T'          T'.inh = F.val ; T.val = T'.syn
+  T' -> * F T'1       T'1.inh = T'.inh * F.val ; T'.syn = T'1.syn   (same for / and %)
+  T' -> eps           T'.syn = T'.inh
+  F  -> ( E ) | num   F.val = E.val | num.lexval
+  Each inherited attribute depends only on the parent's inherited attribute or on
+  siblings to its LEFT, which is exactly the L-attributed condition.
+
+--- S-attributed evaluation (LALR(1) shift-reduce parse, {val} printed at each reduction) ---
+Shift-reduce parse with the LALR(1) table:
+step stack                             input                         action
+------------------------------------------------------------------------------------------
+1    0                                 num + num * ( num - num ) / n shift 5
+2    0 num 5                           + num * ( num - num ) / num $ reduce 9: F -> num    {F.val = 2:int}
+3    0 F 3                             + num * ( num - num ) / num $ reduce 7: T -> F    {T.val = 2:int}
+4    0 T 2                             + num * ( num - num ) / num $ reduce 3: E -> T    {E.val = 2:int}
+5    0 E 1                             + num * ( num - num ) / num $ shift 6
+6    0 E 1 + 6                         num * ( num - num ) / num $   shift 5
+7    0 E 1 + 6 num 5                   * ( num - num ) / num $       reduce 9: F -> num    {F.val = 3:int}
+8    0 E 1 + 6 F 3                     * ( num - num ) / num $       reduce 7: T -> F    {T.val = 3:int}
+9    0 E 1 + 6 T 12                    * ( num - num ) / num $       shift 8
+10   0 E 1 + 6 T 12 * 8                ( num - num ) / num $         shift 4
+11   0 E 1 + 6 T 12 * 8 ( 4            num - num ) / num $           shift 5
+12   0 E 1 + 6 T 12 * 8 ( 4 num 5      - num ) / num $               reduce 9: F -> num    {F.val = 4:int}
+13   0 E 1 + 6 T 12 * 8 ( 4 F 3        - num ) / num $               reduce 7: T -> F    {T.val = 4:int}
+14   0 E 1 + 6 T 12 * 8 ( 4 T 2        - num ) / num $               reduce 3: E -> T    {E.val = 4:int}
+15   0 E 1 + 6 T 12 * 8 ( 4 E 11       - num ) / num $               shift 7
+16   0 E 1 + 6 T 12 * 8 ( 4 E 11 - 7   num ) / num $                 shift 5
+17   ... 6 T 12 * 8 ( 4 E 11 - 7 num 5 ) / num $                     reduce 9: F -> num    {F.val = 1:int}
+18   ... + 6 T 12 * 8 ( 4 E 11 - 7 F 3 ) / num $                     reduce 7: T -> F    {T.val = 1:int}
+19   ...+ 6 T 12 * 8 ( 4 E 11 - 7 T 13 ) / num $                     reduce 2: E -> E - T    {E.val = 3:int}
+20   0 E 1 + 6 T 12 * 8 ( 4 E 11       ) / num $                     shift 17
+21   0 E 1 + 6 T 12 * 8 ( 4 E 11 ) 17  / num $                       reduce 8: F -> ( E )    {F.val = 3:int}
+22   0 E 1 + 6 T 12 * 8 F 14           / num $                       reduce 4: T -> T * F    {T.val = 9:int}
+23   0 E 1 + 6 T 12                    / num $                       shift 9
+24   0 E 1 + 6 T 12 / 9                num $                         shift 5
+25   0 E 1 + 6 T 12 / 9 num 5          $                             reduce 9: F -> num    {F.val = 2.5:float}
+26   0 E 1 + 6 T 12 / 9 F 15           $                             reduce 5: T -> T / F    {T.val = 3.6:float}
+27   0 E 1 + 6 T 12                    $                             reduce 1: E -> E + T    {E.val = 5.6:float}
+28   0 E 1                             $                             accept
+
+--- L-attributed evaluation (recursive descent, inherited + synthesized attributes) ---
+E -> T E'
+  T -> F T'
+    F -> num   F.val = 2:int   (num.lexval = 2)
+  T'.inh = F.val = 2:int
+    T' -> eps   T'.syn = T'.inh = 2:int
+  T.val = T'.syn = 2:int
+E'.inh = T.val = 2:int
+  E' -> + T E'   (E'.inh = 2:int)
+    T -> F T'
+      F -> num   F.val = 3:int   (num.lexval = 3)
+    T'.inh = F.val = 3:int
+      T' -> * F T'   (T'.inh = 3:int)
+        F -> ( E )
+          E -> T E'
+            T -> F T'
+              F -> num   F.val = 4:int   (num.lexval = 4)
+            T'.inh = F.val = 4:int
+              T' -> eps   T'.syn = T'.inh = 4:int
+            T.val = T'.syn = 4:int
+          E'.inh = T.val = 4:int
+            E' -> - T E'   (E'.inh = 4:int)
+              T -> F T'
+                F -> num   F.val = 1:int   (num.lexval = 1)
+              T'.inh = F.val = 1:int
+                T' -> eps   T'.syn = T'.inh = 1:int
+              T.val = T'.syn = 1:int
+            E'1.inh = E'.inh - T.val = 3:int
+              E' -> eps   E'.syn = E'.inh = 3:int
+            E'.syn = E'1.syn = 3:int
+          E.val = E'.syn = 3:int
+        F.val = E.val = 3:int
+      T'1.inh = T'.inh * F.val = 9:int
+        T' -> / F T'   (T'.inh = 9:int)
+          F -> num   F.val = 2.5:float   (num.lexval = 2.5)
+        T'1.inh = T'.inh / F.val = 3.6:float   (int converted to float)
+          T' -> eps   T'.syn = T'.inh = 3.6:float
+        T'.syn = T'1.syn = 3.6:float
+      T'.syn = T'1.syn = 3.6:float
+    T.val = T'.syn = 3.6:float
+  E'1.inh = E'.inh + T.val = 5.6:float   (int converted to float)
+    E' -> eps   E'.syn = E'.inh = 5.6:float
+  E'.syn = E'1.syn = 5.6:float
+E.val = E'.syn = 5.6:float
+
+Result:  S-attributed (bottom-up) = 5.6:float    L-attributed (top-down) = 5.6:float
+Both evaluation orders agree.
+Type conversion: an int operand was widened to float during evaluation.

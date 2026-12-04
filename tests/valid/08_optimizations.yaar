@@ -1,0 +1,29 @@
+sun yaar {
+    rakh yaar number a = 4;
+    rakh yaar number b = 7;
+    rakh yaar number n = 5;
+    rakh yaar number total = 0;
+    rakh yaar number i = 0;
+
+    // constant folding / propagation: (2 * 3) + 4 is known at compile time
+    rakh yaar number k = 2 * 3 + 4;
+
+    // common sub-expression: (a + b) is computed once
+    rakh yaar number x = (a + b) * 2;
+    rakh yaar number y = (a + b) * 3;
+
+    // strength reduction: n * 2  ->  n + n,  algebraic identity: n + 0
+    rakh yaar number z = n * 2 + 0;
+
+    // loop-invariant code motion: (a * b) does not change inside the loop
+    ghoom yaar (i = 0; i < 4; i = i + 1) {
+        total = total + a * b + i;
+    }
+
+    bol yaar(k);
+    bol yaar(x);
+    bol yaar(y);
+    bol yaar(z);
+    bol yaar(total);
+}
+khatam yaar

@@ -1,0 +1,629 @@
+========================================
+        YaarLang Compiler (yaarc)       
+  Course: CS 4031 Compiler Construction 
+========================================
+Compiling: tests/valid/05_functions.yaar ...
+
+[RDP] Recursive-descent parser: program accepted (0 errors).
+[SUCCESS] Phase 1 Complete: 0 Syntax Errors Detected.
+
+========================================
+       ABSTRACT SYNTAX TREE (AST)       
+========================================
+ProgramNode (sun yaar ... khatam yaar)
+  FuncDecl: number add(number a, number b)
+    BlockNode {
+      ReturnNode (de yaar):
+        BinaryOp: +
+          Variable: a
+          Variable: b
+    }
+  FuncDecl: bool isEven(number n)
+    BlockNode {
+      IfNode (agar yaar):
+        Condition:
+          BinaryOp: ==
+            BinaryOp: %
+              Variable: n
+              Literal (number): 2
+            Literal (number): 0
+        Then:
+          BlockNode {
+            ReturnNode (de yaar):
+              Literal (bool): pakka
+          }
+      Warna (Else):
+        BlockNode {
+          ReturnNode (de yaar):
+            Literal (bool): topi
+        }
+    }
+  VarDecl: number res
+    InitExpr:
+      FuncCall: add()
+        Literal (number): 15
+        Literal (number): 25
+  IONode: bol yaar (Print)
+    Variable: res
+  VarDecl: bool check
+    InitExpr:
+      FuncCall: isEven()
+        Variable: res
+  IfNode (agar yaar):
+    Condition:
+      BinaryOp: ==
+        Variable: check
+        Literal (bool): pakka
+    Then:
+      BlockNode {
+        IONode: bol yaar (Print)
+          Literal (string): Number is Even!
+      }
+  Warna (Else):
+    BlockNode {
+      IONode: bol yaar (Print)
+        Literal (string): Number is Odd!
+    }
+
+--- Starting Semantic Analysis & Type Checking ---
+>>> Semantic Analysis Successful: Zero Errors Detected. <<<
+
+========================================
+         SYMBOL TABLE DUMPS             
+========================================
+=== Scope Level 0 Symbol Table ===
+Name           Type      Kind        Line    Details
+-------------------------------------------------------
+check          bool      Variable    19      
+res            number    Variable    16      
+isEven         bool      Function    13      Params: 1 -> bool
+add            number    Function    5       Params: 2 -> number
+
+=== Scope Level 1 Symbol Table ===
+Name           Type      Kind        Line    Details
+-------------------------------------------------------
+b              number    Variable    5       
+a              number    Variable    5       
+
+=== Scope Level 2 Symbol Table ===
+Name           Type      Kind        Line    Details
+-------------------------------------------------------
+
+=== Scope Level 1 Symbol Table ===
+Name           Type      Kind        Line    Details
+-------------------------------------------------------
+n              number    Variable    13      
+
+=== Scope Level 2 Symbol Table ===
+Name           Type      Kind        Line    Details
+-------------------------------------------------------
+
+=== Scope Level 3 Symbol Table ===
+Name           Type      Kind        Line    Details
+-------------------------------------------------------
+
+=== Scope Level 3 Symbol Table ===
+Name           Type      Kind        Line    Details
+-------------------------------------------------------
+
+=== Scope Level 1 Symbol Table ===
+Name           Type      Kind        Line    Details
+-------------------------------------------------------
+
+=== Scope Level 1 Symbol Table ===
+Name           Type      Kind        Line    Details
+-------------------------------------------------------
+
+[SUCCESS] Phase 2.1 Complete: Semantic Analysis & Type Safety Verified.
+
+--- Generating Three-Address Code (TAC) ---
+
+========================================
+      THREE-ADDRESS CODE (TAC / IR)     
+========================================
+main:
+    GOTO L_func_end_add_0
+func_add:
+    a = RECEIVE ARG0
+    b = RECEIVE ARG1
+    t0 = a + b
+    RETURN t0
+    RETURN
+L_func_end_add_0:
+    GOTO L_func_end_isEven_1
+func_isEven:
+    n = RECEIVE ARG0
+    t1 = n % 2
+    t2 = t1 == 0
+    IF_FALSE t2 GOTO L_else_2
+    RETURN 1
+    GOTO L_endif_3
+L_else_2:
+    RETURN 0
+L_endif_3:
+    RETURN
+L_func_end_isEven_1:
+    PARAM 15
+    PARAM 25
+    t3 = CALL func_add, 2
+    res = t3
+    PRINT res
+    PARAM res
+    t4 = CALL func_isEven, 1
+    check = t4
+    t5 = check == 1
+    IF_FALSE t5 GOTO L_else_4
+    PRINT "Number is Even!"
+    GOTO L_endif_5
+L_else_4:
+    PRINT "Number is Odd!"
+L_endif_5:
+program_end:
+[SUCCESS] Phase 2.2 Complete: TAC Intermediate Code Generated.
+
+========================================================
+        DIRECTED ACYCLIC GRAPHS (one per basic block)    
+========================================================
+Block B0 (main)  - 2 TAC instructions, 0 shared sub-expression(s)
+  (no computations)
+Block B1 (func_add)  - 5 TAC instructions, 0 shared sub-expression(s)
+  n0: leaf ARG0
+  n1: leaf ARG1
+  n2: leaf a
+  n3: leaf b
+  n4: +(n2, n3)   labels: t0
+Block B2  - 1 TAC instructions, 0 shared sub-expression(s)
+  (no computations)
+Block B3 (L_func_end_add_0)  - 2 TAC instructions, 0 shared sub-expression(s)
+  (no computations)
+Block B4 (func_isEven)  - 5 TAC instructions, 0 shared sub-expression(s)
+  n0: leaf ARG0
+  n1: leaf n
+  n2: const 2
+  n3: %(n1, n2)   labels: t1
+  n4: const 0
+  n5: ==(n3, n4)   labels: t2
+Block B5  - 1 TAC instructions, 0 shared sub-expression(s)
+  n0: const 1
+Block B6  - 1 TAC instructions, 0 shared sub-expression(s)
+  (no computations)
+Block B7 (L_else_2)  - 2 TAC instructions, 0 shared sub-expression(s)
+  n0: const 0
+Block B8 (L_endif_3)  - 2 TAC instructions, 0 shared sub-expression(s)
+  (no computations)
+Block B9 (L_func_end_isEven_1)  - 11 TAC instructions, 0 shared sub-expression(s)
+  n0: const 15
+  n1: const 25
+  n2: call func_add()   labels: t3, res
+  n3: call func_isEven()   labels: t4, check
+  n4: const 1
+  n5: ==(n3, n4)   labels: t5
+Block B10  - 2 TAC instructions, 0 shared sub-expression(s)
+  n0: const "Number is Even!"
+Block B11 (L_else_4)  - 2 TAC instructions, 0 shared sub-expression(s)
+  n0: const "Number is Odd!"
+Block B12 (L_endif_5)  - 1 TAC instructions, 0 shared sub-expression(s)
+  (no computations)
+Block B13 (program_end)  - 1 TAC instructions, 0 shared sub-expression(s)
+  (no computations)
+
+========================================================
+   DAG-BASED CODE GENERATION (abstract ISA, R0-R7)      
+========================================================
+Block B0 (main):
+    ; (nothing to compute)
+Block B1 (func_add):
+    LD   R0, a
+    LD   R1, b
+    ADD  R0, R0, R1
+    ST   t0, R0
+Block B2:
+    ; (nothing to compute)
+Block B3 (L_func_end_add_0):
+    ; (nothing to compute)
+Block B4 (func_isEven):
+    LD   R0, n
+    MOD  R0, R0, #2
+    ST   t1, R0
+    SEQ  R0, R0, #0
+    ST   t2, R0
+Block B5:
+    ; (nothing to compute)
+Block B6:
+    ; (nothing to compute)
+Block B7 (L_else_2):
+    ; (nothing to compute)
+Block B8 (L_endif_3):
+    ; (nothing to compute)
+Block B9 (L_func_end_isEven_1):
+    CALL func_add   ; result in R0
+    CALL func_isEven   ; result in R0
+    ST   check, R0
+    ST   t4, R0
+    SEQ  R0, R0, #1
+    ST   t5, R0
+Block B10:
+    ; (nothing to compute)
+Block B11 (L_else_4):
+    ; (nothing to compute)
+Block B12 (L_endif_5):
+    ; (nothing to compute)
+Block B13 (program_end):
+    ; (nothing to compute)
+
+TAC instructions: 38   DAG-generated ALU/load/store instructions: 15
+
+========================================================
+   GLOBAL DATA-FLOW ANALYSIS (liveness + reaching defs)  
+========================================================
+(program contains CALLs: only temporaries are optimized, named variables are kept)
+B0 [instr 0..1] main:  succ: B3
+    USE={}  DEF={}
+    live-in={}  live-out={}
+    reaching definitions at entry: none
+B1 [instr 2..6] func_add:  succ:
+    USE={ARG0,ARG1}  DEF={a,b,t0}
+    live-in={ARG0,ARG1}  live-out={}
+    reaching definitions at entry: none
+B2 [instr 7..7]  succ:
+    USE={}  DEF={}
+    live-in={}  live-out={}
+    reaching definitions at entry: none
+B3 [instr 8..9] L_func_end_add_0:  succ: B9
+    USE={}  DEF={}
+    live-in={}  live-out={}
+    reaching definitions at entry: none
+B4 [instr 10..14] func_isEven:  succ: B7 B5
+    USE={ARG0}  DEF={n,t1,t2}
+    live-in={ARG0}  live-out={}
+    reaching definitions at entry: none
+B5 [instr 15..15]  succ:
+    USE={}  DEF={}
+    live-in={}  live-out={}
+    reaching definitions at entry: n<-{i11} t1<-{i12} t2<-{i13}
+B6 [instr 16..16]  succ: B8
+    USE={}  DEF={}
+    live-in={}  live-out={}
+    reaching definitions at entry: none
+B7 [instr 17..18] L_else_2:  succ:
+    USE={}  DEF={}
+    live-in={}  live-out={}
+    reaching definitions at entry: n<-{i11} t1<-{i12} t2<-{i13}
+B8 [instr 19..20] L_endif_3:  succ:
+    USE={}  DEF={}
+    live-in={}  live-out={}
+    reaching definitions at entry: none
+B9 [instr 21..31] L_func_end_isEven_1:  succ: B11 B10
+    USE={}  DEF={check,res,t3,t4,t5}
+    live-in={}  live-out={}
+    reaching definitions at entry: none
+B10 [instr 32..33]  succ: B12
+    USE={}  DEF={}
+    live-in={}  live-out={}
+    reaching definitions at entry: check<-{i29} res<-{i25} t3<-{i24} t4<-{i28} t5<-{i30}
+B11 [instr 34..35] L_else_4:  succ: B12
+    USE={}  DEF={}
+    live-in={}  live-out={}
+    reaching definitions at entry: check<-{i29} res<-{i25} t3<-{i24} t4<-{i28} t5<-{i30}
+B12 [instr 36..36] L_endif_5:  succ: B13
+    USE={}  DEF={}
+    live-in={}  live-out={}
+    reaching definitions at entry: check<-{i29} res<-{i25} t3<-{i24} t4<-{i28} t5<-{i30}
+B13 [instr 37..37] program_end:  succ:
+    USE={}  DEF={}
+    live-in={}  live-out={}
+    reaching definitions at entry: check<-{i29} res<-{i25} t3<-{i24} t4<-{i28} t5<-{i30}
+
+========================================
+      CONTROL FLOW GRAPH (CFG) BLOCKS   
+========================================
+
+[B0] (Block 0)
+  Predecessors: None
+  Successors:   B3 
+  Instructions:
+    main:
+        GOTO L_func_end_add_0
+
+[B1] (Block 1)
+  Predecessors: None
+  Successors:   None (Exit)
+  Instructions:
+    func_add:
+        a = RECEIVE ARG0
+        b = RECEIVE ARG1
+        t0 = a + b
+        RETURN t0
+
+[B2] (Block 2)
+  Predecessors: None
+  Successors:   None (Exit)
+  Instructions:
+        RETURN
+
+[B3] (Block 3)
+  Predecessors: B0 
+  Successors:   B9 
+  Instructions:
+    L_func_end_add_0:
+        GOTO L_func_end_isEven_1
+
+[B4] (Block 4)
+  Predecessors: None
+  Successors:   B7 B5 
+  Instructions:
+    func_isEven:
+        n = RECEIVE ARG0
+        t1 = n % 2
+        t2 = t1 == 0
+        IF_FALSE t2 GOTO L_else_2
+
+[B5] (Block 5)
+  Predecessors: B4 
+  Successors:   None (Exit)
+  Instructions:
+        RETURN 1
+
+[B6] (Block 6)
+  Predecessors: None
+  Successors:   B8 
+  Instructions:
+        GOTO L_endif_3
+
+[B7] (Block 7)
+  Predecessors: B4 
+  Successors:   None (Exit)
+  Instructions:
+    L_else_2:
+        RETURN 0
+
+[B8] (Block 8)
+  Predecessors: B6 
+  Successors:   None (Exit)
+  Instructions:
+    L_endif_3:
+        RETURN
+
+[B9] (Block 9)
+  Predecessors: B3 
+  Successors:   B11 B10 
+  Instructions:
+    L_func_end_isEven_1:
+        PARAM 15
+        PARAM 25
+        t3 = CALL func_add, 2
+        res = t3
+        PRINT res
+        PARAM res
+        t4 = CALL func_isEven, 1
+        check = t4
+        t5 = check == 1
+        IF_FALSE t5 GOTO L_else_4
+
+[B10] (Block 10)
+  Predecessors: B9 
+  Successors:   B12 
+  Instructions:
+        PRINT "Number is Even!"
+        GOTO L_endif_5
+
+[B11] (Block 11)
+  Predecessors: B9 
+  Successors:   B12 
+  Instructions:
+    L_else_4:
+        PRINT "Number is Odd!"
+
+[B12] (Block 12)
+  Predecessors: B10 B11 
+  Successors:   None (Exit)
+  Instructions:
+    L_endif_5:
+    program_end:
+
+========================================
+          GRAPHVIZ DOT EXPORT           
+========================================
+digraph CFG {
+  node [shape=box, fontname="Courier"];
+  B0 [label="B0\nmain:\n    GOTO L_func_end_add_0\n"];
+  B1 [label="B1\nfunc_add:\n    a = RECEIVE ARG0\n    b = RECEIVE ARG1\n    t0 = a + b\n    RETURN t0\n"];
+  B2 [label="B2\n    RETURN\n"];
+  B3 [label="B3\nL_func_end_add_0:\n    GOTO L_func_end_isEven_1\n"];
+  B4 [label="B4\nfunc_isEven:\n    n = RECEIVE ARG0\n    t1 = n % 2\n    t2 = t1 == 0\n    IF_FALSE t2 GOTO L_else_2\n"];
+  B5 [label="B5\n    RETURN 1\n"];
+  B6 [label="B6\n    GOTO L_endif_3\n"];
+  B7 [label="B7\nL_else_2:\n    RETURN 0\n"];
+  B8 [label="B8\nL_endif_3:\n    RETURN\n"];
+  B9 [label="B9\nL_func_end_isEven_1:\n    PARAM 15\n    PARAM 25\n    t3 = CALL func_add, 2\n    res = t3\n    PRINT res\n    PARAM res\n    t4 = CALL func_isEven, 1\n    check = t4\n    t5 = check == 1\n    IF_FALSE t5 GOTO L_else_4\n"];
+  B10 [label="B10\n    PRINT \"Number is Even!\"\n    GOTO L_endif_5\n"];
+  B11 [label="B11\nL_else_4:\n    PRINT \"Number is Odd!\"\n"];
+  B12 [label="B12\nL_endif_5:\nprogram_end:\n"];
+  B0 -> B3;
+  B3 -> B9;
+  B4 -> B7;
+  B4 -> B5;
+  B6 -> B8;
+  B9 -> B11;
+  B9 -> B10;
+  B10 -> B12;
+  B11 -> B12;
+}
+
+
+========================================================
+           CODE OPTIMIZATION METRICS REPORT             
+========================================================
+Original Instructions:  38
+Optimized Instructions: 38
+Instructions Removed:   0
+Code Size Reduction:    0.00 %
+--------------------------------------------------------
+Peephole  - algebraic simplifications: 0
+Peephole  - strength reductions:       0
+Peephole  - jump/branch clean-ups:     0
+Loop opt  - invariants hoisted:        0
+DAG       - shared sub-expressions:    0
+Global    - constants propagated:      0
+Global    - dead definitions removed:  0
+--------------------------------------------------------
+
+--- Optimized Three-Address Code ---
+main:
+    GOTO L_func_end_add_0
+func_add:
+    a = RECEIVE ARG0
+    b = RECEIVE ARG1
+    t0 = a + b
+    RETURN t0
+    RETURN
+L_func_end_add_0:
+    GOTO L_func_end_isEven_1
+func_isEven:
+    n = RECEIVE ARG0
+    t1 = n % 2
+    t2 = t1 == 0
+    IF_FALSE t2 GOTO L_else_2
+    RETURN 1
+    GOTO L_endif_3
+L_else_2:
+    RETURN 0
+L_endif_3:
+    RETURN
+L_func_end_isEven_1:
+    PARAM 15
+    PARAM 25
+    t3 = CALL func_add, 2
+    res = t3
+    PRINT t3
+    PARAM t3
+    t4 = CALL func_isEven, 1
+    check = t4
+    t5 = t4 == 1
+    IF_FALSE t5 GOTO L_else_4
+    PRINT "Number is Even!"
+    GOTO L_endif_5
+L_else_4:
+    PRINT "Number is Odd!"
+L_endif_5:
+program_end:
+
+========================================================
+         MIPS32 TARGET ASSEMBLY CODE (.asm)             
+========================================================
+# ========================================================
+#  MIPS32 Assembly generated by YaarLang Compiler (yaarc)
+#  Compatible with MARS 4.5 and SPIM Simulators
+#  Register allocation: linear scan ($t0-$t7, $s0-$s7)
+# ========================================================
+
+.data
+newline: .asciiz "\n"
+str_1: .asciiz "Number is Odd!"
+str_0: .asciiz "Number is Even!"
+a: .word 0
+b: .word 0
+check: .word 0
+n: .word 0
+res: .word 0
+
+.text
+.globl main
+
+main:
+    j L_func_end_add_0
+func_add:
+    sw $a0, a
+    sw $a1, b
+    lw $t8, a
+    lw $t9, b
+    add $t0, $t8, $t9
+    move $v0, $t0
+    jr $ra
+    jr $ra
+L_func_end_add_0:
+    j L_func_end_isEven_1
+func_isEven:
+    sw $a0, n
+    lw $t8, n
+    li $t9, 2
+    rem $t0, $t8, $t9
+    li $t9, 0
+    seq $t1, $t0, $t9
+    beqz $t1, L_else_2
+    li $v0, 1
+    jr $ra
+    j L_endif_3
+L_else_2:
+    li $v0, 0
+    jr $ra
+L_endif_3:
+    jr $ra
+L_func_end_isEven_1:
+    li $t8, 15
+    move $a0, $t8
+    li $t8, 25
+    move $a1, $t8
+    jal func_add
+    move $t1, $v0
+    move $t8, $t1
+    sw $t8, res
+    move $a0, $t1
+    li $v0, 1
+    syscall
+    la $a0, newline
+    li $v0, 4
+    syscall
+    move $a0, $t1
+    jal func_isEven
+    move $t1, $v0
+    move $t8, $t1
+    sw $t8, check
+    li $t9, 1
+    seq $t0, $t1, $t9
+    beqz $t0, L_else_4
+    la $a0, str_0
+    li $v0, 4
+    syscall
+    la $a0, newline
+    li $v0, 4
+    syscall
+    j L_endif_5
+L_else_4:
+    la $a0, str_1
+    li $v0, 4
+    syscall
+    la $a0, newline
+    li $v0, 4
+    syscall
+L_endif_5:
+program_end:
+    li $v0, 10
+    syscall
+
+
+========================================================
+   REGISTER ALLOCATION & INSTRUCTION COST REPORT        
+========================================================
+Allocator: linear scan, pool = $t0-$t7, $s0-$s7 ($t8/$t9 = scratch)
+Temporaries: 6   in registers: 6   spilled to memory: 0   registers used: 2
+
+Register assignment (temporary -> register):
+  t0    -> $t0    t1    -> $t0    t2    -> $t1    t3    -> $t1  
+  t4    -> $t1    t5    -> $t0  
+
+Cost model: reg-only op/li/move/branch = 1, lw/sw/la/jal = 2, mul = 3, div/rem = 6
+--------------------------------------------------------
+                            No reg-alloc  With reg-alloc
+Static instruction count    69            60
+Static instruction cost     104           80
+Cost reduction from register allocation: 23.08 %
+
+========================================================
+         YAARLANG RUNTIME VM EXECUTION OUTPUT           
+========================================================
+40
+Number is Even!
+========================================================
+
+[SUCCESS] All Compiler Phases Completed Successfully.

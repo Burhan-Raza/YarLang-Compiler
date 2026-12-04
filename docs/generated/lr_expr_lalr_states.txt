@@ -1,0 +1,106 @@
+========================================
+   LR PARSER GENERATOR: expr
+========================================
+Augmented grammar (7 productions):
+  ( 0) E' -> E
+  ( 1) E -> E + T
+  ( 2) E -> T
+  ( 3) T -> T * F
+  ( 4) T -> F
+  ( 5) F -> ( E )
+  ( 6) F -> id
+
+Comparison of the four LR constructions on this grammar:
+method    states    conflicts   verdict
+------------------------------------------------
+LR(0)     12        2           not LR(0)
+SLR(1)    12        0           grammar is SLR(1)
+LALR(1)   12        0           grammar is LALR(1)
+CLR(1)    22        0           grammar is CLR(1)
+
+LALR(1) item sets (12 states):
+I0:
+    E' -> . E , $
+    E -> . E + T , $/+
+    E -> . T , $/+
+    T -> . T * F , $/+/*
+    T -> . F , $/+/*
+    F -> . ( E ) , $/+/*
+    F -> . id , $/+/*
+    on E -> I1
+    on T -> I2
+    on F -> I3
+    on ( -> I4
+    on id -> I5
+I1:
+    E' -> E . , $
+    E -> E . + T , $/+
+    on + -> I6
+I2:
+    E -> T . , $/+/)
+    T -> T . * F , $/+/*/)
+    on * -> I7
+I3:
+    T -> F . , $/+/*/)
+I4:
+    E -> . E + T , +/)
+    E -> . T , +/)
+    T -> . T * F , +/*/)
+    T -> . F , +/*/)
+    F -> . ( E ) , +/*/)
+    F -> ( . E ) , $/+/*/)
+    F -> . id , +/*/)
+    on E -> I8
+    on T -> I2
+    on F -> I3
+    on ( -> I4
+    on id -> I5
+I5:
+    F -> id . , $/+/*/)
+I6:
+    E -> E + . T , $/+/)
+    T -> . T * F , $/+/*/)
+    T -> . F , $/+/*/)
+    F -> . ( E ) , $/+/*/)
+    F -> . id , $/+/*/)
+    on T -> I9
+    on F -> I3
+    on ( -> I4
+    on id -> I5
+I7:
+    T -> T * . F , $/+/*/)
+    F -> . ( E ) , $/+/*/)
+    F -> . id , $/+/*/)
+    on F -> I10
+    on ( -> I4
+    on id -> I5
+I8:
+    E -> E . + T , +/)
+    F -> ( E . ) , $/+/*/)
+    on + -> I6
+    on ) -> I11
+I9:
+    E -> E + T . , $/+/)
+    T -> T . * F , $/+/*/)
+    on * -> I7
+I10:
+    T -> T * F . , $/+/*/)
+I11:
+    F -> ( E ) . , $/+/*/)
+
+LALR(1) ACTION / GOTO table (s = shift, r = reduce by production #, acc = accept):
+state +     *     (     )     id    $     E     T     F     
+0                 s4          s5          1     2     3     
+1     s6                            acc                     
+2     r2    s7          r2          r2                      
+3     r4    r4          r4          r4                      
+4                 s4          s5          8     2     3     
+5     r6    r6          r6          r6                      
+6                 s4          s5                9     3     
+7                 s4          s5                      10    
+8     s6                s11                                 
+9     r1    s7          r1          r1                      
+10    r3    r3          r3          r3                      
+11    r5    r5          r5          r5                      
+
+RESULT: no conflicts -> the grammar is LALR(1).

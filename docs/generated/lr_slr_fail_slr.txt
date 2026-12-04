@@ -1,0 +1,34 @@
+========================================
+   LR PARSER GENERATOR: slr-fail
+========================================
+Augmented grammar (6 productions):
+  ( 0) S' -> S
+  ( 1) S -> L = R
+  ( 2) S -> R
+  ( 3) L -> * R
+  ( 4) L -> id
+  ( 5) R -> L
+
+Comparison of the four LR constructions on this grammar:
+method    states    conflicts   verdict
+------------------------------------------------
+LR(0)     10        1           not LR(0)
+SLR(1)    10        1           not SLR(1)
+LALR(1)   10        0           grammar is LALR(1)
+CLR(1)    14        0           grammar is CLR(1)
+
+SLR(1) ACTION / GOTO table (s = shift, r = reduce by production #, acc = accept):
+state =     *     id    $     S     L     R     
+0           s4    s5          1     2     3     
+1                       acc                     
+2     s6/r5             r5                      
+3                       r2                      
+4           s4    s5                7     8     
+5     r4                r4                      
+6           s4    s5                7     9     
+7     r5                r5                      
+8     r3                r3                      
+9                       r1                      
+
+RESULT: 1 conflict(s) -> the grammar is NOT SLR(1):
+  state 2 on '=': shift/reduce conflict (s6/r5)

@@ -1,0 +1,49 @@
+========================================
+   OPERATOR-PRECEDENCE PARSER: expr
+========================================
+Operator grammar (4 productions):
+  ( 1) E -> E + E
+  ( 2) E -> E * E
+  ( 3) E -> ( E )
+  ( 4) E -> id
+
+Precedence declarations (lowest first):
+  %left     + 
+  %left     * 
+
+LEADING / TRAILING sets:
+  LEADING(E) = { +, *, (, id }
+  TRAILING(E) = { +, *, ), id }
+
+Precedence relation table  (row a, column b:  < means a <. b,  = means a =. b,  > means a .> b,  ? = unresolved conflict):
+             +   *   (   )  id   $
+         +   >   <   <   >   <   >
+         *   >   >   <   >   <   >
+         (   <   <   <   =   <    
+         )   >   >       >       >
+        id   >   >       >       >
+         $   <   <   <       <   =
+
+Precedence functions (a <. b  <=>  f(a) < g(b),  a =. b  <=>  f(a) = g(b),  a .> b  <=>  f(a) > g(b)):
+             +   *   (   )  id   $
+         f   2   4   0   4   4   0
+         g   1   3   5   0   5   0
+
+4 <. / .> clash(es) were resolved with the %left/%right declarations.
+RESULT: every cell holds at most one relation -> operator-precedence grammar.
+
+Operator-precedence parse:
+step stack                         rel     input                         action
+------------------------------------------------------------------------------------------
+1    $                             <.      id + id * id $                shift id
+2    $ id                          .>      + id * id $                   reduce E -> id
+3    $ E                           <.      + id * id $                   shift +
+4    $ E +                         <.      id * id $                     shift id
+5    $ E + id                      .>      * id $                        reduce E -> id
+6    $ E + E                       <.      * id $                        shift *
+7    $ E + E *                     <.      id $                          shift id
+8    $ E + E * id                  .>      $                             reduce E -> id
+9    $ E + E * E                   .>      $                             reduce E -> E * E
+10   $ E + E                       .>      $                             reduce E -> E + E
+11   $ E                           =.      $                             accept
+Input ACCEPTED.

@@ -1,0 +1,505 @@
+========================================
+        YaarLang Compiler (yaarc)       
+  Course: CS 4031 Compiler Construction 
+========================================
+Compiling: tests/valid/08_optimizations.yaar ...
+
+[RDP] Recursive-descent parser: program accepted (0 errors).
+[SUCCESS] Phase 1 Complete: 0 Syntax Errors Detected.
+
+========================================
+       ABSTRACT SYNTAX TREE (AST)       
+========================================
+ProgramNode (sun yaar ... khatam yaar)
+  VarDecl: number a
+    InitExpr:
+      Literal (number): 4
+  VarDecl: number b
+    InitExpr:
+      Literal (number): 7
+  VarDecl: number n
+    InitExpr:
+      Literal (number): 5
+  VarDecl: number total
+    InitExpr:
+      Literal (number): 0
+  VarDecl: number i
+    InitExpr:
+      Literal (number): 0
+  VarDecl: number k
+    InitExpr:
+      BinaryOp: +
+        BinaryOp: *
+          Literal (number): 2
+          Literal (number): 3
+        Literal (number): 4
+  VarDecl: number x
+    InitExpr:
+      BinaryOp: *
+        BinaryOp: +
+          Variable: a
+          Variable: b
+        Literal (number): 2
+  VarDecl: number y
+    InitExpr:
+      BinaryOp: *
+        BinaryOp: +
+          Variable: a
+          Variable: b
+        Literal (number): 3
+  VarDecl: number z
+    InitExpr:
+      BinaryOp: +
+        BinaryOp: *
+          Variable: n
+          Literal (number): 2
+        Literal (number): 0
+  ForNode (ghoom yaar):
+    Init:
+      AssignNode: i =
+        Literal (number): 0
+    Condition:
+      BinaryOp: <
+        Variable: i
+        Literal (number): 4
+    Step:
+      AssignNode: i =
+        BinaryOp: +
+          Variable: i
+          Literal (number): 1
+    Body:
+      BlockNode {
+        AssignNode: total =
+          BinaryOp: +
+            BinaryOp: +
+              Variable: total
+              BinaryOp: *
+                Variable: a
+                Variable: b
+            Variable: i
+      }
+  IONode: bol yaar (Print)
+    Variable: k
+  IONode: bol yaar (Print)
+    Variable: x
+  IONode: bol yaar (Print)
+    Variable: y
+  IONode: bol yaar (Print)
+    Variable: z
+  IONode: bol yaar (Print)
+    Variable: total
+
+--- Starting Semantic Analysis & Type Checking ---
+>>> Semantic Analysis Successful: Zero Errors Detected. <<<
+
+========================================
+         SYMBOL TABLE DUMPS             
+========================================
+=== Scope Level 0 Symbol Table ===
+Name           Type      Kind        Line    Details
+-------------------------------------------------------
+z              number    Variable    16      
+y              number    Variable    13      
+x              number    Variable    12      
+total          number    Variable    5       
+i              number    Variable    6       
+n              number    Variable    4       
+k              number    Variable    9       
+b              number    Variable    3       
+a              number    Variable    2       
+
+=== Scope Level 1 Symbol Table ===
+Name           Type      Kind        Line    Details
+-------------------------------------------------------
+
+=== Scope Level 2 Symbol Table ===
+Name           Type      Kind        Line    Details
+-------------------------------------------------------
+
+[SUCCESS] Phase 2.1 Complete: Semantic Analysis & Type Safety Verified.
+
+--- Generating Three-Address Code (TAC) ---
+
+========================================
+      THREE-ADDRESS CODE (TAC / IR)     
+========================================
+main:
+    a = 4
+    b = 7
+    n = 5
+    total = 0
+    i = 0
+    t0 = 2 * 3
+    t1 = t0 + 4
+    k = t1
+    t2 = a + b
+    t3 = t2 * 2
+    x = t3
+    t4 = a + b
+    t5 = t4 * 3
+    y = t5
+    t6 = n * 2
+    t7 = t6 + 0
+    z = t7
+    i = 0
+L_for_start_0:
+    t8 = i < 4
+    IF_FALSE t8 GOTO L_for_end_2
+    t9 = a * b
+    t10 = total + t9
+    t11 = t10 + i
+    total = t11
+L_for_step_1:
+    t12 = i + 1
+    i = t12
+    GOTO L_for_start_0
+L_for_end_2:
+    PRINT k
+    PRINT x
+    PRINT y
+    PRINT z
+    PRINT total
+program_end:
+[SUCCESS] Phase 2.2 Complete: TAC Intermediate Code Generated.
+
+========================================================
+        DIRECTED ACYCLIC GRAPHS (one per basic block)    
+========================================================
+Block B0 (main)  - 19 TAC instructions, 1 shared sub-expression(s)
+  n0: const 4   labels: a   [shared by 2 parents]
+  n1: const 7   labels: b
+  n2: const 5   labels: n
+  n3: const 0   labels: total, i
+  n4: const 2   [shared by 3 parents]
+  n5: const 3   [shared by 2 parents]
+  n6: *(n4, n5)   labels: t0
+  n7: +(n0, n6)   labels: t1, k
+  n8: +(n0, n1)   labels: t2, t4   [shared by 2 parents]
+  n9: *(n4, n8)   labels: t3, x
+  n10: *(n5, n8)   labels: t5, y
+  n11: *(n2, n4)   labels: t6
+  n12: +(n3, n11)   labels: t7, z
+Block B1 (L_for_start_0)  - 3 TAC instructions, 0 shared sub-expression(s)
+  n0: leaf i
+  n1: const 4
+  n2: <(n0, n1)   labels: t8
+Block B2  - 4 TAC instructions, 0 shared sub-expression(s)
+  n0: leaf a
+  n1: leaf b
+  n2: *(n0, n1)   labels: t9
+  n3: leaf total
+  n4: +(n3, n2)   labels: t10
+  n5: leaf i
+  n6: +(n4, n5)   labels: t11, total
+Block B3 (L_for_step_1)  - 4 TAC instructions, 0 shared sub-expression(s)
+  n0: leaf i
+  n1: const 1
+  n2: +(n0, n1)   labels: t12, i
+Block B4 (L_for_end_2)  - 6 TAC instructions, 0 shared sub-expression(s)
+  n0: leaf k
+  n1: leaf x
+  n2: leaf y
+  n3: leaf z
+  n4: leaf total
+Block B5 (program_end)  - 1 TAC instructions, 0 shared sub-expression(s)
+  (no computations)
+
+========================================================
+   DAG-BASED CODE GENERATION (abstract ISA, R0-R7)      
+========================================================
+Block B0 (main):
+    MUL  R0, #2, #3
+    ST   t0, R0
+    ADD  R0, #4, R0
+    ST   k, R0
+    ST   t1, R0
+    ADD  R0, #4, #7
+    ST   t2, R0
+    ST   t4, R0
+    MUL  R1, #2, R0
+    ST   t3, R1
+    ST   x, R1
+    MUL  R0, #3, R0
+    ST   t5, R0
+    ST   y, R0
+    MUL  R0, #5, #2
+    ST   t6, R0
+    ADD  R0, #0, R0
+    ST   t7, R0
+    ST   z, R0
+Block B1 (L_for_start_0):
+    LD   R0, i
+    SLT  R0, R0, #4
+    ST   t8, R0
+Block B2:
+    LD   R0, a
+    LD   R1, b
+    MUL  R0, R0, R1
+    ST   t9, R0
+    LD   R1, total
+    ADD  R0, R1, R0
+    ST   t10, R0
+    LD   R1, i
+    ADD  R0, R0, R1
+    ST   t11, R0
+    ST   total, R0
+Block B3 (L_for_step_1):
+    LD   R0, i
+    ADD  R0, R0, #1
+    ST   i, R0
+    ST   t12, R0
+Block B4 (L_for_end_2):
+    ; (nothing to compute)
+Block B5 (program_end):
+    ; (nothing to compute)
+
+TAC instructions: 37   DAG-generated ALU/load/store instructions: 37
+
+========================================================
+   GLOBAL DATA-FLOW ANALYSIS (liveness + reaching defs)  
+========================================================
+B0 [instr 0..18] main:  succ: B1
+    USE={}  DEF={a,b,i,k,n,t0,t1,t2,t3,t4,t5,t6,t7,total,x,y,z}
+    live-in={}  live-out={a,b,i,k,total,x,y,z}
+    reaching definitions at entry: none
+B1 [instr 19..21] L_for_start_0:  succ: B4 B2
+    USE={i}  DEF={t8}
+    live-in={a,b,i,k,total,x,y,z}  live-out={a,b,i,k,total,x,y,z}
+    reaching definitions at entry: a<-{i1} b<-{i2} i<-{i18,i28} k<-{i8} n<-{i3} t0<-{i6} t1<-{i7} t10<-{entry,i23} t11<-{entry,i24} t12<-{entry,i27} t2<-{i9} t3<-{i10} t4<-{i12} t5<-{i13} t6<-{i15} t7<-{i16} t8<-{entry,i20} t9<-{entry,i22} total<-{i4,i25} x<-{i11} y<-{i14} z<-{i17}
+B2 [instr 22..25]  succ: B3
+    USE={a,b,i,total}  DEF={t10,t11,t9,total}
+    live-in={a,b,i,k,total,x,y,z}  live-out={a,b,i,k,total,x,y,z}
+    reaching definitions at entry: a<-{i1} b<-{i2} i<-{i18,i28} k<-{i8} n<-{i3} t0<-{i6} t1<-{i7} t10<-{entry,i23} t11<-{entry,i24} t12<-{entry,i27} t2<-{i9} t3<-{i10} t4<-{i12} t5<-{i13} t6<-{i15} t7<-{i16} t8<-{i20} t9<-{entry,i22} total<-{i4,i25} x<-{i11} y<-{i14} z<-{i17}
+B3 [instr 26..29] L_for_step_1:  succ: B1
+    USE={i}  DEF={i,t12}
+    live-in={a,b,i,k,total,x,y,z}  live-out={a,b,i,k,total,x,y,z}
+    reaching definitions at entry: a<-{i1} b<-{i2} i<-{i18,i28} k<-{i8} n<-{i3} t0<-{i6} t1<-{i7} t10<-{i23} t11<-{i24} t12<-{entry,i27} t2<-{i9} t3<-{i10} t4<-{i12} t5<-{i13} t6<-{i15} t7<-{i16} t8<-{i20} t9<-{i22} total<-{i25} x<-{i11} y<-{i14} z<-{i17}
+B4 [instr 30..35] L_for_end_2:  succ: B5
+    USE={k,total,x,y,z}  DEF={}
+    live-in={k,total,x,y,z}  live-out={}
+    reaching definitions at entry: a<-{i1} b<-{i2} i<-{i18,i28} k<-{i8} n<-{i3} t0<-{i6} t1<-{i7} t10<-{entry,i23} t11<-{entry,i24} t12<-{entry,i27} t2<-{i9} t3<-{i10} t4<-{i12} t5<-{i13} t6<-{i15} t7<-{i16} t8<-{i20} t9<-{entry,i22} total<-{i4,i25} x<-{i11} y<-{i14} z<-{i17}
+B5 [instr 36..36] program_end:  succ:
+    USE={}  DEF={}
+    live-in={}  live-out={}
+    reaching definitions at entry: a<-{i1} b<-{i2} i<-{i18,i28} k<-{i8} n<-{i3} t0<-{i6} t1<-{i7} t10<-{entry,i23} t11<-{entry,i24} t12<-{entry,i27} t2<-{i9} t3<-{i10} t4<-{i12} t5<-{i13} t6<-{i15} t7<-{i16} t8<-{i20} t9<-{entry,i22} total<-{i4,i25} x<-{i11} y<-{i14} z<-{i17}
+
+========================================
+      CONTROL FLOW GRAPH (CFG) BLOCKS   
+========================================
+
+[B0] (Block 0)
+  Predecessors: None
+  Successors:   B1 
+  Instructions:
+    main:
+        a = 4
+        b = 7
+        n = 5
+        total = 0
+        i = 0
+        t0 = 2 * 3
+        t1 = t0 + 4
+        k = t1
+        t2 = a + b
+        t3 = t2 * 2
+        x = t3
+        t4 = a + b
+        t5 = t4 * 3
+        y = t5
+        t6 = n * 2
+        t7 = t6 + 0
+        z = t7
+        i = 0
+
+[B1] (Block 1)
+  Predecessors: B0 B2 
+  Successors:   B3 B2 
+  Instructions:
+    L_for_start_0:
+        t8 = i < 4
+        IF_FALSE t8 GOTO L_for_end_2
+
+[B2] (Block 2)
+  Predecessors: B1 
+  Successors:   B1 
+  Instructions:
+        t9 = a * b
+        t10 = total + t9
+        t11 = t10 + i
+        total = t11
+    L_for_step_1:
+        t12 = i + 1
+        i = t12
+        GOTO L_for_start_0
+
+[B3] (Block 3)
+  Predecessors: B1 
+  Successors:   None (Exit)
+  Instructions:
+    L_for_end_2:
+        PRINT k
+        PRINT x
+        PRINT y
+        PRINT z
+        PRINT total
+    program_end:
+
+========================================
+          GRAPHVIZ DOT EXPORT           
+========================================
+digraph CFG {
+  node [shape=box, fontname="Courier"];
+  B0 [label="B0\nmain:\n    a = 4\n    b = 7\n    n = 5\n    total = 0\n    i = 0\n    t0 = 2 * 3\n    t1 = t0 + 4\n    k = t1\n    t2 = a + b\n    t3 = t2 * 2\n    x = t3\n    t4 = a + b\n    t5 = t4 * 3\n    y = t5\n    t6 = n * 2\n    t7 = t6 + 0\n    z = t7\n    i = 0\n"];
+  B1 [label="B1\nL_for_start_0:\n    t8 = i < 4\n    IF_FALSE t8 GOTO L_for_end_2\n"];
+  B2 [label="B2\n    t9 = a * b\n    t10 = total + t9\n    t11 = t10 + i\n    total = t11\nL_for_step_1:\n    t12 = i + 1\n    i = t12\n    GOTO L_for_start_0\n"];
+  B3 [label="B3\nL_for_end_2:\n    PRINT k\n    PRINT x\n    PRINT y\n    PRINT z\n    PRINT total\nprogram_end:\n"];
+  B0 -> B1;
+  B1 -> B3;
+  B1 -> B2;
+  B2 -> B1;
+}
+
+
+========================================================
+           CODE OPTIMIZATION METRICS REPORT             
+========================================================
+Original Instructions:  37
+Optimized Instructions: 20
+Instructions Removed:   17
+Code Size Reduction:    45.95 %
+--------------------------------------------------------
+Peephole  - algebraic simplifications: 0
+Peephole  - strength reductions:       0
+Peephole  - jump/branch clean-ups:     0
+Loop opt  - invariants hoisted:        1
+DAG       - shared sub-expressions:    0
+Global    - constants propagated:      7
+Global    - dead definitions removed:  9
+--------------------------------------------------------
+
+--- Optimized Three-Address Code ---
+main:
+    total = 0
+    i = 0
+L_for_start_0:
+    t8 = i < 4
+    IF_FALSE t8 GOTO L_for_end_2
+    t10 = total + 28
+    t11 = t10 + i
+    total = t11
+L_for_step_1:
+    t12 = i + 1
+    i = t12
+    GOTO L_for_start_0
+L_for_end_2:
+    PRINT 10
+    PRINT 22
+    PRINT 33
+    PRINT 10
+    PRINT total
+program_end:
+
+========================================================
+         MIPS32 TARGET ASSEMBLY CODE (.asm)             
+========================================================
+# ========================================================
+#  MIPS32 Assembly generated by YaarLang Compiler (yaarc)
+#  Compatible with MARS 4.5 and SPIM Simulators
+#  Register allocation: linear scan ($t0-$t7, $s0-$s7)
+# ========================================================
+
+.data
+newline: .asciiz "\n"
+i: .word 0
+total: .word 0
+
+.text
+.globl main
+
+main:
+    li $t8, 0
+    sw $t8, total
+    li $t8, 0
+    sw $t8, i
+L_for_start_0:
+    lw $t8, i
+    li $t9, 4
+    slt $t0, $t8, $t9
+    beqz $t0, L_for_end_2
+    lw $t8, total
+    li $t9, 28
+    add $t0, $t8, $t9
+    lw $t9, i
+    add $t1, $t0, $t9
+    move $t8, $t1
+    sw $t8, total
+L_for_step_1:
+    lw $t8, i
+    li $t9, 1
+    add $t1, $t8, $t9
+    move $t8, $t1
+    sw $t8, i
+    j L_for_start_0
+L_for_end_2:
+    li $a0, 10
+    li $v0, 1
+    syscall
+    la $a0, newline
+    li $v0, 4
+    syscall
+    li $a0, 22
+    li $v0, 1
+    syscall
+    la $a0, newline
+    li $v0, 4
+    syscall
+    li $a0, 33
+    li $v0, 1
+    syscall
+    la $a0, newline
+    li $v0, 4
+    syscall
+    li $a0, 10
+    li $v0, 1
+    syscall
+    la $a0, newline
+    li $v0, 4
+    syscall
+    lw $a0, total
+    li $v0, 1
+    syscall
+    la $a0, newline
+    li $v0, 4
+    syscall
+program_end:
+    li $v0, 10
+    syscall
+
+
+========================================================
+   REGISTER ALLOCATION & INSTRUCTION COST REPORT        
+========================================================
+Allocator: linear scan, pool = $t0-$t7, $s0-$s7 ($t8/$t9 = scratch)
+Temporaries: 4   in registers: 4   spilled to memory: 0   registers used: 2
+
+Register assignment (temporary -> register):
+  t10   -> $t0    t11   -> $t1    t12   -> $t1    t8    -> $t0  
+
+Cost model: reg-only op/li/move/branch = 1, lw/sw/la/jal = 2, mul = 3, div/rem = 6
+--------------------------------------------------------
+                            No reg-alloc  With reg-alloc
+Static instruction count    59            53
+Static instruction cost     81            67
+Cost reduction from register allocation: 17.28 %
+
+========================================================
+         YAARLANG RUNTIME VM EXECUTION OUTPUT           
+========================================================
+10
+22
+33
+10
+118
+========================================================
+
+[SUCCESS] All Compiler Phases Completed Successfully.

@@ -31,6 +31,9 @@ struct TACInstruction {
         if (op == "PARAM") {
             return "    PARAM " + arg1;
         }
+        if (op == "RECEIVE") {
+            return "    " + result + " = RECEIVE " + arg1;
+        }
         if (op == "CALL") {
             if (!result.empty()) {
                 return "    " + result + " = CALL " + arg1 + ", " + arg2;

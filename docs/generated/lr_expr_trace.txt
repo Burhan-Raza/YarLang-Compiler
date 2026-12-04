@@ -1,0 +1,55 @@
+========================================
+   LR PARSER GENERATOR: expr
+========================================
+Augmented grammar (7 productions):
+  ( 0) E' -> E
+  ( 1) E -> E + T
+  ( 2) E -> T
+  ( 3) T -> T * F
+  ( 4) T -> F
+  ( 5) F -> ( E )
+  ( 6) F -> id
+
+Comparison of the four LR constructions on this grammar:
+method    states    conflicts   verdict
+------------------------------------------------
+LR(0)     12        2           not LR(0)
+SLR(1)    12        0           grammar is SLR(1)
+LALR(1)   12        0           grammar is LALR(1)
+CLR(1)    22        0           grammar is CLR(1)
+
+LALR(1) ACTION / GOTO table (s = shift, r = reduce by production #, acc = accept):
+state +     *     (     )     id    $     E     T     F     
+0                 s4          s5          1     2     3     
+1     s6                            acc                     
+2     r2    s7          r2          r2                      
+3     r4    r4          r4          r4                      
+4                 s4          s5          8     2     3     
+5     r6    r6          r6          r6                      
+6                 s4          s5                9     3     
+7                 s4          s5                      10    
+8     s6                s11                                 
+9     r1    s7          r1          r1                      
+10    r3    r3          r3          r3                      
+11    r5    r5          r5          r5                      
+
+RESULT: no conflicts -> the grammar is LALR(1).
+
+Shift-reduce parse with the LALR(1) table:
+step stack                             input                         action
+------------------------------------------------------------------------------------------
+1    0                                 id + id * id $                shift 5
+2    0 id 5                            + id * id $                   reduce 6: F -> id
+3    0 F 3                             + id * id $                   reduce 4: T -> F
+4    0 T 2                             + id * id $                   reduce 2: E -> T
+5    0 E 1                             + id * id $                   shift 6
+6    0 E 1 + 6                         id * id $                     shift 5
+7    0 E 1 + 6 id 5                    * id $                        reduce 6: F -> id
+8    0 E 1 + 6 F 3                     * id $                        reduce 4: T -> F
+9    0 E 1 + 6 T 9                     * id $                        shift 7
+10   0 E 1 + 6 T 9 * 7                 id $                          shift 5
+11   0 E 1 + 6 T 9 * 7 id 5            $                             reduce 6: F -> id
+12   0 E 1 + 6 T 9 * 7 F 10            $                             reduce 3: T -> T * F
+13   0 E 1 + 6 T 9                     $                             reduce 1: E -> E + T
+14   0 E 1                             $                             accept
+Input ACCEPTED.

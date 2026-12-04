@@ -1,0 +1,35 @@
+== tests/invalid/01_missing_semi.yaar
+Compiling: tests/invalid/01_missing_semi.yaar ...
+
+Syntax Error: syntax error at line 4
+Parser Recovery: Resuming parsing after error at line 4
+
+[FAILURE] Compilation Aborted: Syntax Errors Detected.
+== tests/invalid/02_unclosed_block.yaar
+========================================
+Compiling: tests/invalid/02_unclosed_block.yaar ...
+
+Syntax Error: syntax error at line 6
+
+[FAILURE] Compilation Aborted: Syntax Errors Detected.
+== tests/invalid/03_undeclared_var.yaar
+
+>>> Semantic Analysis Failed with 2 Error(s): <<<
+  Semantic Error (Line 4): Undeclared identifier 'b'.
+  Semantic Error (Line 4): Invalid operand types for '+': 'unknown' and 'number'.
+
+[FAILURE] Compilation Aborted: Semantic Verification Failed.
+== tests/invalid/04_type_mismatch.yaar
+--- Starting Semantic Analysis & Type Checking ---
+
+>>> Semantic Analysis Failed with 1 Error(s): <<<
+  Semantic Error (Line 3): Type mismatch in declaration of 'age'. Declared as 'number' but initialized with 'string'.
+
+[FAILURE] Compilation Aborted: Semantic Verification Failed.
+== tests/invalid/05_redeclared_var.yaar
+--- Starting Semantic Analysis & Type Checking ---
+
+>>> Semantic Analysis Failed with 1 Error(s): <<<
+  Semantic Error (Line 4): Redeclaration of identifier 'count' in the same scope.
+
+[FAILURE] Compilation Aborted: Semantic Verification Failed.

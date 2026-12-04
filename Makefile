@@ -25,6 +25,13 @@ SRCS = $(SRC_DIR)/main.cpp \
        $(IR_DIR)/tac_generator.cpp \
        $(OPTIMIZER_DIR)/basic_block.cpp \
        $(OPTIMIZER_DIR)/optimizer.cpp \
+       $(OPTIMIZER_DIR)/dag.cpp \
+       $(OPTIMIZER_DIR)/dataflow.cpp \
+       $(SEMANTICS_DIR)/sdt_demo.cpp \
+       $(FRONTEND_DIR)/rd_parser.cpp \
+       $(FRONTEND_DIR)/ll1_analyzer.cpp \
+       $(FRONTEND_DIR)/lr_generator.cpp \
+       $(FRONTEND_DIR)/op_precedence.cpp \
        $(BACKEND_DIR)/mips_codegen.cpp \
        $(BACKEND_DIR)/vm_engine.cpp \
        $(PARSER_SRC) \

@@ -33,6 +33,7 @@ private:
     std::unordered_map<std::string, size_t> label_to_pc;
     std::stack<size_t> call_stack;
     std::vector<VMValue> param_buffer;
+    std::vector<std::vector<VMValue>> args_stack; // actual arguments of each active call
     VMValue return_register;
 
     VMValue resolve(const std::string& operand);

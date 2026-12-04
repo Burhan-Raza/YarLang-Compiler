@@ -1,0 +1,179 @@
+========================================
+        YaarLang Compiler (yaarc)       
+  Course: CS 4031 Compiler Construction 
+========================================
+Compiling: tests/valid/01_arithmetic.yaar ...
+
+========================================
+      TOKEN STREAM (hand-written scanner)
+========================================
+TOKEN     LEXEME                      LINE:COL
+--------------------------------------------------
+KEYWORD   sun                         1:1
+KEYWORD   yaar                        1:5
+OPERATOR  {                           1:10
+KEYWORD   rakh                        3:5
+KEYWORD   yaar                        3:10
+KEYWORD   number                      3:15
+ID        a                           3:22
+OPERATOR  =                           3:24
+INTLIT    25                          3:26
+OPERATOR  ;                           3:28
+KEYWORD   rakh                        4:5
+KEYWORD   yaar                        4:10
+KEYWORD   number                      4:15
+ID        b                           4:22
+OPERATOR  =                           4:24
+INTLIT    4                           4:26
+OPERATOR  ;                           4:27
+KEYWORD   rakh                        5:5
+KEYWORD   yaar                        5:10
+KEYWORD   float                       5:15
+ID        pi                          5:21
+OPERATOR  =                           5:24
+FLOATLIT  3.14159                     5:26
+OPERATOR  ;                           5:33
+KEYWORD   rakh                        6:5
+KEYWORD   yaar                        6:10
+KEYWORD   char                        6:15
+ID        symbol                      6:20
+OPERATOR  =                           6:27
+CHARLIT   'Y'                         6:29
+OPERATOR  ;                           6:32
+KEYWORD   rakh                        7:5
+KEYWORD   yaar                        7:10
+KEYWORD   string                      7:15
+ID        greeting                    7:22
+OPERATOR  =                           7:31
+STRLIT    "Welcome to YaarLang!"      7:33
+OPERATOR  ;                           7:55
+KEYWORD   rakh                        8:5
+KEYWORD   yaar                        8:10
+KEYWORD   bool                        8:15
+ID        isValid                     8:20
+OPERATOR  =                           8:28
+KEYWORD   pakka                       8:30
+OPERATOR  ;                           8:35
+KEYWORD   rakh                        11:5
+KEYWORD   yaar                        11:10
+KEYWORD   number                      11:15
+ID        sum                         11:22
+OPERATOR  =                           11:26
+ID        a                           11:28
+OPERATOR  +                           11:30
+ID        b                           11:32
+OPERATOR  ;                           11:33
+KEYWORD   rakh                        12:5
+KEYWORD   yaar                        12:10
+KEYWORD   number                      12:15
+ID        diff                        12:22
+OPERATOR  =                           12:27
+ID        a                           12:29
+OPERATOR  -                           12:31
+ID        b                           12:33
+OPERATOR  ;                           12:34
+KEYWORD   rakh                        13:5
+KEYWORD   yaar                        13:10
+KEYWORD   number                      13:15
+ID        prod                        13:22
+OPERATOR  =                           13:27
+ID        a                           13:29
+OPERATOR  *                           13:31
+ID        b                           13:33
+OPERATOR  ;                           13:34
+KEYWORD   rakh                        14:5
+KEYWORD   yaar                        14:10
+KEYWORD   number                      14:15
+ID        quot                        14:22
+OPERATOR  =                           14:27
+ID        a                           14:29
+OPERATOR  /                           14:31
+ID        b                           14:33
+OPERATOR  ;                           14:34
+KEYWORD   rakh                        15:5
+KEYWORD   yaar                        15:10
+KEYWORD   number                      15:15
+ID        rem                         15:22
+OPERATOR  =                           15:26
+ID        a                           15:28
+OPERATOR  %                           15:30
+ID        b                           15:32
+OPERATOR  ;                           15:33
+KEYWORD   bol                         17:5
+KEYWORD   yaar                        17:9
+OPERATOR  (                           17:13
+ID        greeting                    17:14
+OPERATOR  )                           17:22
+OPERATOR  ;                           17:23
+KEYWORD   bol                         18:5
+KEYWORD   yaar                        18:9
+OPERATOR  (                           18:13
+ID        sum                         18:14
+OPERATOR  )                           18:17
+OPERATOR  ;                           18:18
+KEYWORD   bol                         19:5
+KEYWORD   yaar                        19:9
+OPERATOR  (                           19:13
+ID        diff                        19:14
+OPERATOR  )                           19:18
+OPERATOR  ;                           19:19
+KEYWORD   bol                         20:5
+KEYWORD   yaar                        20:9
+OPERATOR  (                           20:13
+ID        prod                        20:14
+OPERATOR  )                           20:18
+OPERATOR  ;                           20:19
+KEYWORD   bol                         21:5
+KEYWORD   yaar                        21:9
+OPERATOR  (                           21:13
+ID        quot                        21:14
+OPERATOR  )                           21:18
+OPERATOR  ;                           21:19
+KEYWORD   bol                         22:5
+KEYWORD   yaar                        22:9
+OPERATOR  (                           22:13
+ID        rem                         22:14
+OPERATOR  )                           22:17
+OPERATOR  ;                           22:18
+OPERATOR  }                           23:1
+KEYWORD   khatam                      24:1
+KEYWORD   yaar                        24:8
+EOF       <end of file>               25:1
+
+[SUCCESS] Phase 1 Complete: 0 Syntax Errors Detected.
+
+--- Starting Semantic Analysis & Type Checking ---
+>>> Semantic Analysis Successful: Zero Errors Detected. <<<
+[SUCCESS] Phase 2.1 Complete: Semantic Analysis & Type Safety Verified.
+
+--- Generating Three-Address Code (TAC) ---
+
+========================================
+      THREE-ADDRESS CODE (TAC / IR)     
+========================================
+main:
+    a = 25
+    b = 4
+    pi = 3.141590
+    symbol = 'Y'
+    greeting = "Welcome to YaarLang!"
+    isValid = 1
+    t0 = a + b
+    sum = t0
+    t1 = a - b
+    diff = t1
+    t2 = a * b
+    prod = t2
+    t3 = a / b
+    quot = t3
+    t4 = a % b
+    rem = t4
+    PRINT greeting
+    PRINT sum
+    PRINT diff
+    PRINT prod
+    PRINT quot
+    PRINT rem
+program_end:
+[SUCCESS] Phase 2.2 Complete: TAC Intermediate Code Generated.
+[SUCCESS] All Compiler Phases Completed Successfully.

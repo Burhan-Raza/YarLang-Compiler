@@ -247,6 +247,10 @@ void TACGenerator::genFuncDecl(FuncDeclNode* node) {
     emit("GOTO", "", "", func_end); // Skip function body in normal linear execution
 
     emit("LABEL", "", "", "func_" + node->name);
+    // Bind each formal parameter to the i-th actual argument passed by the caller
+    for (size_t i = 0; i < node->params.size(); ++i) {
+        emit("RECEIVE", "ARG" + std::to_string(i), "", node->params[i].second);
+    }
     genStmt(node->body);
     emit("RETURN", "", "", ""); // Safety return
 

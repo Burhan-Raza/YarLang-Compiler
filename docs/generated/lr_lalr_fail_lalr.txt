@@ -1,0 +1,39 @@
+========================================
+   LR PARSER GENERATOR: lalr-fail
+========================================
+Augmented grammar (7 productions):
+  ( 0) S' -> S
+  ( 1) S -> a A d
+  ( 2) S -> b B d
+  ( 3) S -> a B e
+  ( 4) S -> b A e
+  ( 5) A -> c
+  ( 6) B -> c
+
+Comparison of the four LR constructions on this grammar:
+method    states    conflicts   verdict
+------------------------------------------------
+LR(0)     13        6           not LR(0)
+SLR(1)    13        2           not SLR(1)
+LALR(1)   13        2           not LALR(1)
+CLR(1)    14        0           grammar is CLR(1)
+
+LALR(1) ACTION / GOTO table (s = shift, r = reduce by production #, acc = accept):
+state a     d     b     e     c     $     S     A     B     
+0     s2          s3                      1                 
+1                                   acc                     
+2                             s6                4     5     
+3                             s6                7     8     
+4           s9                                              
+5                       s10                                 
+6           r5/r6       r5/r6                               
+7                       s11                                 
+8           s12                                             
+9                                   r1                      
+10                                  r3                      
+11                                  r4                      
+12                                  r2                      
+
+RESULT: 2 conflict(s) -> the grammar is NOT LALR(1):
+  state 6 on 'd': reduce/reduce conflict (r5/r6)
+  state 6 on 'e': reduce/reduce conflict (r5/r6)

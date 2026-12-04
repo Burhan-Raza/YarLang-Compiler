@@ -1,0 +1,246 @@
+
+========================================================
+   LL(1) ANALYSIS OF THE YAARLANG GRAMMAR (FIRST/FOLLOW)
+========================================================
+Productions after left-recursion elimination & left factoring (99 productions, 44 non-terminals):
+  ( 1) Program -> sun yaar { StmtList } khatam yaar
+  ( 2) StmtList -> Stmt StmtList
+  ( 3) StmtList -> eps
+  ( 4) Stmt -> VarDecl
+  ( 5) Stmt -> ArrDecl
+  ( 6) Stmt -> IdStmt
+  ( 7) Stmt -> IoStmt
+  ( 8) Stmt -> IfStmt
+  ( 9) Stmt -> SwitchStmt
+  (10) Stmt -> WhileStmt
+  (11) Stmt -> ForStmt
+  (12) Stmt -> DoStmt
+  (13) Stmt -> BreakStmt
+  (14) Stmt -> ContStmt
+  (15) Stmt -> FuncDecl
+  (16) Stmt -> ReturnStmt
+  (17) Stmt -> Block
+  (18) Block -> { StmtList }
+  (19) Type -> number
+  (20) Type -> float
+  (21) Type -> char
+  (22) Type -> string
+  (23) Type -> bool
+  (24) VarDecl -> rakh yaar Type ID = Expr ;
+  (25) ArrDecl -> list yaar Type ID [ INTLIT ] ;
+  (26) IdStmt -> ID IdTail
+  (27) IdTail -> = Expr ;
+  (28) IdTail -> [ Expr ] = Expr ;
+  (29) IoStmt -> bol yaar ( Expr ) ;
+  (30) IoStmt -> puch yaar ( ID ) ;
+  (31) IfStmt -> agar yaar ( Expr ) Block ElsePart
+  (32) ElsePart -> warna ElseTail
+  (33) ElsePart -> eps
+  (34) ElseTail -> agar ( Expr ) Block ElsePart
+  (35) ElseTail -> Block
+  (36) SwitchStmt -> dekh yaar ( Expr ) { CaseList }
+  (37) CaseList -> sardi Literal : StmtList CaseList
+  (38) CaseList -> garmi : StmtList
+  (39) CaseList -> eps
+  (40) WhileStmt -> jab tak yaar ( Expr ) Block
+  (41) ForStmt -> ghoom yaar ( ForInit ; Expr ; ForStep ) Block
+  (42) ForInit -> rakh yaar Type ID = Expr
+  (43) ForInit -> ID = Expr
+  (44) ForInit -> eps
+  (45) ForStep -> ID = Expr
+  (46) ForStep -> eps
+  (47) DoStmt -> chala yaar Block jab tak yaar ( Expr ) ;
+  (48) BreakStmt -> bas kar yaar ;
+  (49) ContStmt -> agay chal yaar ;
+  (50) FuncDecl -> jugaad Type ID ( Params ) Block
+  (51) Params -> Type ID ParamsTail
+  (52) Params -> eps
+  (53) ParamsTail -> , Type ID ParamsTail
+  (54) ParamsTail -> eps
+  (55) ReturnStmt -> de yaar Expr ;
+  (56) Expr -> AndE OrP
+  (57) OrP -> || AndE OrP
+  (58) OrP -> eps
+  (59) AndE -> EqE AndP
+  (60) AndP -> && EqE AndP
+  (61) AndP -> eps
+  (62) EqE -> RelE EqP
+  (63) EqP -> == RelE EqP
+  (64) EqP -> != RelE EqP
+  (65) EqP -> eps
+  (66) RelE -> AddE RelP
+  (67) RelP -> < AddE RelP
+  (68) RelP -> > AddE RelP
+  (69) RelP -> <= AddE RelP
+  (70) RelP -> >= AddE RelP
+  (71) RelP -> eps
+  (72) AddE -> MulE AddP
+  (73) AddP -> + MulE AddP
+  (74) AddP -> - MulE AddP
+  (75) AddP -> eps
+  (76) MulE -> Unary MulP
+  (77) MulP -> * Unary MulP
+  (78) MulP -> / Unary MulP
+  (79) MulP -> % Unary MulP
+  (80) MulP -> eps
+  (81) Unary -> ! Unary
+  (82) Unary -> - Unary
+  (83) Unary -> Primary
+  (84) Primary -> ID PrimTail
+  (85) Primary -> Literal
+  (86) Primary -> ( Expr )
+  (87) PrimTail -> [ Expr ]
+  (88) PrimTail -> ( Args )
+  (89) PrimTail -> eps
+  (90) Args -> Expr ArgsTail
+  (91) Args -> eps
+  (92) ArgsTail -> , Expr ArgsTail
+  (93) ArgsTail -> eps
+  (94) Literal -> INTLIT
+  (95) Literal -> FLOATLIT
+  (96) Literal -> CHARLIT
+  (97) Literal -> STRLIT
+  (98) Literal -> pakka
+  (99) Literal -> topi
+
+Nullable non-terminals: StmtList ElsePart CaseList ForInit ForStep Params ParamsTail OrP AndP EqP RelP AddP MulP PrimTail Args ArgsTail 
+
+FIRST sets:
+  FIRST(Program) = { sun }
+  FIRST(StmtList) = { ID, agar, agay, bas, bol, chala, de, dekh, ghoom, jab, jugaad, list, puch, rakh, { } + eps
+  FIRST(Stmt) = { ID, agar, agay, bas, bol, chala, de, dekh, ghoom, jab, jugaad, list, puch, rakh, { }
+  FIRST(Block) = { { }
+  FIRST(Type) = { bool, char, float, number, string }
+  FIRST(VarDecl) = { rakh }
+  FIRST(ArrDecl) = { list }
+  FIRST(IdStmt) = { ID }
+  FIRST(IdTail) = { =, [ }
+  FIRST(IoStmt) = { bol, puch }
+  FIRST(IfStmt) = { agar }
+  FIRST(ElsePart) = { warna } + eps
+  FIRST(ElseTail) = { agar, { }
+  FIRST(SwitchStmt) = { dekh }
+  FIRST(CaseList) = { garmi, sardi } + eps
+  FIRST(WhileStmt) = { jab }
+  FIRST(ForStmt) = { ghoom }
+  FIRST(ForInit) = { ID, rakh } + eps
+  FIRST(ForStep) = { ID } + eps
+  FIRST(DoStmt) = { chala }
+  FIRST(BreakStmt) = { bas }
+  FIRST(ContStmt) = { agay }
+  FIRST(FuncDecl) = { jugaad }
+  FIRST(Params) = { bool, char, float, number, string } + eps
+  FIRST(ParamsTail) = { , } + eps
+  FIRST(ReturnStmt) = { de }
+  FIRST(Expr) = { !, (, -, CHARLIT, FLOATLIT, ID, INTLIT, STRLIT, pakka, topi }
+  FIRST(OrP) = { || } + eps
+  FIRST(AndE) = { !, (, -, CHARLIT, FLOATLIT, ID, INTLIT, STRLIT, pakka, topi }
+  FIRST(AndP) = { && } + eps
+  FIRST(EqE) = { !, (, -, CHARLIT, FLOATLIT, ID, INTLIT, STRLIT, pakka, topi }
+  FIRST(EqP) = { !=, == } + eps
+  FIRST(RelE) = { !, (, -, CHARLIT, FLOATLIT, ID, INTLIT, STRLIT, pakka, topi }
+  FIRST(RelP) = { <, <=, >, >= } + eps
+  FIRST(AddE) = { !, (, -, CHARLIT, FLOATLIT, ID, INTLIT, STRLIT, pakka, topi }
+  FIRST(AddP) = { +, - } + eps
+  FIRST(MulE) = { !, (, -, CHARLIT, FLOATLIT, ID, INTLIT, STRLIT, pakka, topi }
+  FIRST(MulP) = { %, *, / } + eps
+  FIRST(Unary) = { !, (, -, CHARLIT, FLOATLIT, ID, INTLIT, STRLIT, pakka, topi }
+  FIRST(Primary) = { (, CHARLIT, FLOATLIT, ID, INTLIT, STRLIT, pakka, topi }
+  FIRST(PrimTail) = { (, [ } + eps
+  FIRST(Args) = { !, (, -, CHARLIT, FLOATLIT, ID, INTLIT, STRLIT, pakka, topi } + eps
+  FIRST(ArgsTail) = { , } + eps
+  FIRST(Literal) = { CHARLIT, FLOATLIT, INTLIT, STRLIT, pakka, topi }
+
+FOLLOW sets:
+  FOLLOW(Program) = { $ }
+  FOLLOW(StmtList) = { garmi, sardi, } }
+  FOLLOW(Stmt) = { ID, agar, agay, bas, bol, chala, de, dekh, garmi, ghoom, jab, jugaad, list, puch, rakh, sardi, {, } }
+  FOLLOW(Block) = { ID, agar, agay, bas, bol, chala, de, dekh, garmi, ghoom, jab, jugaad, list, puch, rakh, sardi, warna, {, } }
+  FOLLOW(Type) = { ID }
+  FOLLOW(VarDecl) = { ID, agar, agay, bas, bol, chala, de, dekh, garmi, ghoom, jab, jugaad, list, puch, rakh, sardi, {, } }
+  FOLLOW(ArrDecl) = { ID, agar, agay, bas, bol, chala, de, dekh, garmi, ghoom, jab, jugaad, list, puch, rakh, sardi, {, } }
+  FOLLOW(IdStmt) = { ID, agar, agay, bas, bol, chala, de, dekh, garmi, ghoom, jab, jugaad, list, puch, rakh, sardi, {, } }
+  FOLLOW(IdTail) = { ID, agar, agay, bas, bol, chala, de, dekh, garmi, ghoom, jab, jugaad, list, puch, rakh, sardi, {, } }
+  FOLLOW(IoStmt) = { ID, agar, agay, bas, bol, chala, de, dekh, garmi, ghoom, jab, jugaad, list, puch, rakh, sardi, {, } }
+  FOLLOW(IfStmt) = { ID, agar, agay, bas, bol, chala, de, dekh, garmi, ghoom, jab, jugaad, list, puch, rakh, sardi, {, } }
+  FOLLOW(ElsePart) = { ID, agar, agay, bas, bol, chala, de, dekh, garmi, ghoom, jab, jugaad, list, puch, rakh, sardi, {, } }
+  FOLLOW(ElseTail) = { ID, agar, agay, bas, bol, chala, de, dekh, garmi, ghoom, jab, jugaad, list, puch, rakh, sardi, {, } }
+  FOLLOW(SwitchStmt) = { ID, agar, agay, bas, bol, chala, de, dekh, garmi, ghoom, jab, jugaad, list, puch, rakh, sardi, {, } }
+  FOLLOW(CaseList) = { } }
+  FOLLOW(WhileStmt) = { ID, agar, agay, bas, bol, chala, de, dekh, garmi, ghoom, jab, jugaad, list, puch, rakh, sardi, {, } }
+  FOLLOW(ForStmt) = { ID, agar, agay, bas, bol, chala, de, dekh, garmi, ghoom, jab, jugaad, list, puch, rakh, sardi, {, } }
+  FOLLOW(ForInit) = { ; }
+  FOLLOW(ForStep) = { ) }
+  FOLLOW(DoStmt) = { ID, agar, agay, bas, bol, chala, de, dekh, garmi, ghoom, jab, jugaad, list, puch, rakh, sardi, {, } }
+  FOLLOW(BreakStmt) = { ID, agar, agay, bas, bol, chala, de, dekh, garmi, ghoom, jab, jugaad, list, puch, rakh, sardi, {, } }
+  FOLLOW(ContStmt) = { ID, agar, agay, bas, bol, chala, de, dekh, garmi, ghoom, jab, jugaad, list, puch, rakh, sardi, {, } }
+  FOLLOW(FuncDecl) = { ID, agar, agay, bas, bol, chala, de, dekh, garmi, ghoom, jab, jugaad, list, puch, rakh, sardi, {, } }
+  FOLLOW(Params) = { ) }
+  FOLLOW(ParamsTail) = { ) }
+  FOLLOW(ReturnStmt) = { ID, agar, agay, bas, bol, chala, de, dekh, garmi, ghoom, jab, jugaad, list, puch, rakh, sardi, {, } }
+  FOLLOW(Expr) = { ), ,, ;, ] }
+  FOLLOW(OrP) = { ), ,, ;, ] }
+  FOLLOW(AndE) = { ), ,, ;, ], || }
+  FOLLOW(AndP) = { ), ,, ;, ], || }
+  FOLLOW(EqE) = { &&, ), ,, ;, ], || }
+  FOLLOW(EqP) = { &&, ), ,, ;, ], || }
+  FOLLOW(RelE) = { !=, &&, ), ,, ;, ==, ], || }
+  FOLLOW(RelP) = { !=, &&, ), ,, ;, ==, ], || }
+  FOLLOW(AddE) = { !=, &&, ), ,, ;, <, <=, ==, >, >=, ], || }
+  FOLLOW(AddP) = { !=, &&, ), ,, ;, <, <=, ==, >, >=, ], || }
+  FOLLOW(MulE) = { !=, &&, ), +, ,, -, ;, <, <=, ==, >, >=, ], || }
+  FOLLOW(MulP) = { !=, &&, ), +, ,, -, ;, <, <=, ==, >, >=, ], || }
+  FOLLOW(Unary) = { !=, %, &&, ), *, +, ,, -, /, ;, <, <=, ==, >, >=, ], || }
+  FOLLOW(Primary) = { !=, %, &&, ), *, +, ,, -, /, ;, <, <=, ==, >, >=, ], || }
+  FOLLOW(PrimTail) = { !=, %, &&, ), *, +, ,, -, /, ;, <, <=, ==, >, >=, ], || }
+  FOLLOW(Args) = { ) }
+  FOLLOW(ArgsTail) = { ) }
+  FOLLOW(Literal) = { !=, %, &&, ), *, +, ,, -, /, :, ;, <, <=, ==, >, >=, ], || }
+
+LL(1) parsing table  M[non-terminal, terminal] = production number:
+  Program:  [sun]=1
+  StmtList:  [ID]=2  [agar]=2  [agay]=2  [bas]=2  [bol]=2  [chala]=2  [de]=2  [dekh]=2  [garmi]=3  [ghoom]=2  [jab]=2  [jugaad]=2  [list]=2  [puch]=2  [rakh]=2  [sardi]=3  [{]=2  [}]=3
+  Stmt:  [ID]=6  [agar]=8  [agay]=14  [bas]=13  [bol]=7  [chala]=12  [de]=16  [dekh]=9  [ghoom]=11  [jab]=10  [jugaad]=15  [list]=5  [puch]=7  [rakh]=4  [{]=17
+  Block:  [{]=18
+  Type:  [bool]=23  [char]=21  [float]=20  [number]=19  [string]=22
+  VarDecl:  [rakh]=24
+  ArrDecl:  [list]=25
+  IdStmt:  [ID]=26
+  IdTail:  [=]=27  [[]=28
+  IoStmt:  [bol]=29  [puch]=30
+  IfStmt:  [agar]=31
+  ElsePart:  [ID]=33  [agar]=33  [agay]=33  [bas]=33  [bol]=33  [chala]=33  [de]=33  [dekh]=33  [garmi]=33  [ghoom]=33  [jab]=33  [jugaad]=33  [list]=33  [puch]=33  [rakh]=33  [sardi]=33  [warna]=32  [{]=33  [}]=33
+  ElseTail:  [agar]=34  [{]=35
+  SwitchStmt:  [dekh]=36
+  CaseList:  [garmi]=38  [sardi]=37  [}]=39
+  WhileStmt:  [jab]=40
+  ForStmt:  [ghoom]=41
+  ForInit:  [;]=44  [ID]=43  [rakh]=42
+  ForStep:  [)]=46  [ID]=45
+  DoStmt:  [chala]=47
+  BreakStmt:  [bas]=48
+  ContStmt:  [agay]=49
+  FuncDecl:  [jugaad]=50
+  Params:  [)]=52  [bool]=51  [char]=51  [float]=51  [number]=51  [string]=51
+  ParamsTail:  [)]=54  [,]=53
+  ReturnStmt:  [de]=55
+  Expr:  [!]=56  [(]=56  [-]=56  [CHARLIT]=56  [FLOATLIT]=56  [ID]=56  [INTLIT]=56  [STRLIT]=56  [pakka]=56  [topi]=56
+  OrP:  [)]=58  [,]=58  [;]=58  []]=58  [||]=57
+  AndE:  [!]=59  [(]=59  [-]=59  [CHARLIT]=59  [FLOATLIT]=59  [ID]=59  [INTLIT]=59  [STRLIT]=59  [pakka]=59  [topi]=59
+  AndP:  [&&]=60  [)]=61  [,]=61  [;]=61  []]=61  [||]=61
+  EqE:  [!]=62  [(]=62  [-]=62  [CHARLIT]=62  [FLOATLIT]=62  [ID]=62  [INTLIT]=62  [STRLIT]=62  [pakka]=62  [topi]=62
+  EqP:  [!=]=64  [&&]=65  [)]=65  [,]=65  [;]=65  [==]=63  []]=65  [||]=65
+  RelE:  [!]=66  [(]=66  [-]=66  [CHARLIT]=66  [FLOATLIT]=66  [ID]=66  [INTLIT]=66  [STRLIT]=66  [pakka]=66  [topi]=66
+  RelP:  [!=]=71  [&&]=71  [)]=71  [,]=71  [;]=71  [<]=67  [<=]=69  [==]=71  [>]=68  [>=]=70  []]=71  [||]=71
+  AddE:  [!]=72  [(]=72  [-]=72  [CHARLIT]=72  [FLOATLIT]=72  [ID]=72  [INTLIT]=72  [STRLIT]=72  [pakka]=72  [topi]=72
+  AddP:  [!=]=75  [&&]=75  [)]=75  [+]=73  [,]=75  [-]=74  [;]=75  [<]=75  [<=]=75  [==]=75  [>]=75  [>=]=75  []]=75  [||]=75
+  MulE:  [!]=76  [(]=76  [-]=76  [CHARLIT]=76  [FLOATLIT]=76  [ID]=76  [INTLIT]=76  [STRLIT]=76  [pakka]=76  [topi]=76
+  MulP:  [!=]=80  [%]=79  [&&]=80  [)]=80  [*]=77  [+]=80  [,]=80  [-]=80  [/]=78  [;]=80  [<]=80  [<=]=80  [==]=80  [>]=80  [>=]=80  []]=80  [||]=80
+  Unary:  [!]=81  [(]=83  [-]=82  [CHARLIT]=83  [FLOATLIT]=83  [ID]=83  [INTLIT]=83  [STRLIT]=83  [pakka]=83  [topi]=83
+  Primary:  [(]=86  [CHARLIT]=85  [FLOATLIT]=85  [ID]=84  [INTLIT]=85  [STRLIT]=85  [pakka]=85  [topi]=85
+  PrimTail:  [!=]=89  [%]=89  [&&]=89  [(]=88  [)]=89  [*]=89  [+]=89  [,]=89  [-]=89  [/]=89  [;]=89  [<]=89  [<=]=89  [==]=89  [>]=89  [>=]=89  [[]=87  []]=89  [||]=89
+  Args:  [!]=90  [(]=90  [)]=91  [-]=90  [CHARLIT]=90  [FLOATLIT]=90  [ID]=90  [INTLIT]=90  [STRLIT]=90  [pakka]=90  [topi]=90
+  ArgsTail:  [)]=93  [,]=92
+  Literal:  [CHARLIT]=96  [FLOATLIT]=95  [INTLIT]=94  [STRLIT]=97  [pakka]=98  [topi]=99
+
+RESULT: no table cell has more than one production -> the grammar is LL(1).

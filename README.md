@@ -129,6 +129,7 @@ Source Program (.yaar)
 2. **Syntactic Analysis (`src/frontend/parser.y`):**
    - Bison LALR(1) grammar enforcing precedence declarations (`%left`, `%right`) to prevent ambiguity in arithmetic and dangling-else constructs.
    - Emits typed AST nodes directly from production actions.
+   - **Top-down parsing (`src/frontend/rd_parser.cpp`, `ll1_analyzer.cpp`):** a second, hand-written front end (maximal-munch scanner + recursive-descent parser, one function per non-terminal, panic-mode error recovery). The grammar it implements was made LL(1) by eliminating left recursion (statement list, every expression level) and left factoring (`ID` statements, calls/indexing, `warna` chains); `yaarc --ll1` computes FIRST/FOLLOW and the table and shows there are no conflicts. The dangling else cannot occur because both branches are mandatory blocks, and `warna` is not in FOLLOW(ElsePart).
 3. **AST Construction (`src/ast/`):**
    - Polymorphic class hierarchy (`ASTNode`, `StmtNode`, `ExprNode`, `VarDeclNode`, `IfStmtNode`, `ForStmtNode`, `FuncDefNode`, etc.).
    - Implements recursive tree visualization (`print()`) and safe dynamic dispatch.
@@ -140,9 +141,14 @@ Source Program (.yaar)
    - Uses synthetic temporary generators (`t0`, `t1`, ...) and jump labels (`L0`, `L1`, ...).
 6. **Code Optimization (`src/optimizer/`):**
    - Basic Block partitioner using standard leader-detection rules.
-   - Performs **Constant Folding**, **Dead-Code Elimination (DCE)**, and **Copy Propagation** with quantifiable optimization metrics.
+   - Performs **Constant Folding & Propagation**, **Copy Propagation**, **Common Subexpression Elimination**, and **Dead-Code Elimination (DCE)** with quantifiable optimization metrics.
+   - **DAG-based optimization (`dag.cpp`):** every basic block is turned into a DAG by value numbering; an instruction whose value already exists in a live variable (also `a*b` vs `b*a`) is replaced by a copy. Non-commutative operators and redefined variables are never merged.
+   - **Peephole optimization (machine-dependent):** algebraic simplification (`x+0`, `x*1`, `x/1`), strength reduction (`x*2` → `x+x`), constant-branch folding, redundant `GOTO` and self-copy removal.
+   - **Loop optimization:** loop-invariant code motion. Loops are found from backward jumps and side-effect-free computations whose operands do not change inside the loop are hoisted before the loop head (skipped for loops that contain calls or are entered in the middle).
 7. **Code Generation & Runtime VM (`src/backend/`):**
    - **MIPS32 Codegen:** Emits standard assembly targeting the MIPS32 instruction set architecture (compatible with MARS / SPIM).
+   - **Register allocation:** linear-scan allocation of TAC temporaries over live intervals (extended across loop back-edges) into `$t0-$t7` and `$s0-$s7`; `$t8/$t9` are scratch registers; temporaries live across a `CALL` or beyond the register pool are spilled to memory.
+   - **Instruction cost:** static cost model (register-only ops, `li`, `move`, branches = 1; `lw`/`sw`/`la`/`jal` = 2; `mul` = 3; `div`/`rem` = 6). `yaarc --mips` prints the register assignment and compares the cost with the same program generated without register allocation.
    - **In-Memory VM Engine:** Direct interpretive execution of TAC quadruples for immediate testing and interactive execution.
 
 ---
@@ -159,7 +165,17 @@ The compiler binary `bin/yaarc` supports granular diagnostic flags designed for 
 | `yaarc --tac <file.yaar>` | Prints raw Three-Address Code Quadruples. |
 | `yaarc --cfg <file.yaar>` | Prints basic block partitions and Graphviz DOT graph representation. |
 | `yaarc --opt <file.yaar>` | Runs optimization passes and prints before/after reduction metrics. |
-| `yaarc --mips <file.yaar>` | Emits standard MIPS32 target assembly code. |
+| `yaarc --mips <file.yaar>` | Emits standard MIPS32 target assembly code, the register assignment and the instruction-cost comparison. |
+| `yaarc --tokens <file.yaar>` | Token stream (token class, lexeme, line:col) from the hand-written scanner. |
+| `yaarc --ll1` | FIRST/FOLLOW sets, nullable set and the LL(1) parsing table of the left-factored grammar, with conflict check (no file needed). |
+| `yaarc --lr <grammar>` | LR parser generator (no source file needed). Grammars: `expr`, `slr-fail`, `lalr-fail`, `dangling-else`, `yaar-expr` (the YaarLang expression BNF) or a grammar file. Prints a LR(0)/SLR(1)/LALR(1)/CLR(1) state and conflict comparison plus the ACTION/GOTO table; options: `--lr-method lr0\|slr\|lalr\|clr`, `--lr-states` (item sets), `--lr-input "id + id"` (shift-reduce trace). |
+| `yaarc --opp <grammar>` | Operator-precedence parser (no source file needed). Grammars: `expr`, `ambiguous` (shows the conflicts), `yaar-expr` (all YaarLang operators; unary minus is the terminal `neg`) or a grammar file with `%left/%right/%nonassoc` lines. Prints LEADING/TRAILING, the `<. =. .>` relation table, the precedence functions f/g, and with `--opp-input "id + id * id"` the shift-reduce trace. |
+| `yaarc --rdp <file.yaar>` | Also parses the file with the hand-written recursive-descent (LL(1)) parser; `--rdp-tree` prints the parse tree. |
+| `yaarc --dag <file.yaar>` | DAG of every basic block of the TAC (shared sub-expressions, labels per node). |
+| `yaarc --dagcode <file.yaar>` | DAG-based code generation (abstract R0-R7 load/store ISA) per basic block, with instruction counts. |
+| `yaarc --dataflow <file.yaar>` | Global data-flow analysis: liveness, reaching definitions, global constant propagation and dead-store removal. |
+| `yaarc --sdt "<expr>"` | SDD/SDT demo (no file needed): S-attributed (LALR) and L-attributed (recursive descent) evaluation with int-to-float widening. |
+| `yaarc --no-opt <file.yaar>` | Skips the optimizer (use with `--run`/`--mips` to compare against the optimized result). |
 | `yaarc --run <file.yaar>` | Executes the program in the terminal using the in-memory runtime VM engine. |
 | `yaarc --all <file.yaar>` | Runs and prints the complete compiler diagnostic suite across all stages. |
 
@@ -347,3 +363,14 @@ python -m http.server 3000
 ## 📄 License
 
 This project is licensed under the [MIT License](LICENSE) — see the LICENSE file for details.
+
+---
+
+## Documentation
+
+* [`docs/PROJECT_REPORT.md`](docs/PROJECT_REPORT.md) - architecture, parsing theory, semantics, optimization, target code, testing.
+* [`docs/generated/`](docs/generated/) - real tool outputs quoted in the report.
+* [`docs/grammar_bnf.md`](docs/grammar_bnf.md), [`docs/language_spec.md`](docs/language_spec.md) - grammar and language reference.
+* [`ACKNOWLEDGEMENTS.md`](ACKNOWLEDGEMENTS.md) - tools, references and AI-assistance statement.
+
+**Windows:** build and run inside WSL (`sudo apt install flex bison g++ make`, then `make && make test`). `.gitattributes` keeps `Makefile`, `*.y`, `*.l` on LF line endings so the build works after a Windows checkout.

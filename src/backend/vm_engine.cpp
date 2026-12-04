@@ -72,6 +72,7 @@ void VMEngine::execute(const std::vector<TACInstruction>& instrs) {
     label_to_pc.clear();
     while (!call_stack.empty()) call_stack.pop();
     param_buffer.clear();
+    args_stack.clear();
 
     std::cout << "\n========================================================" << std::endl;
     std::cout << "         YAARLANG RUNTIME VM EXECUTION OUTPUT           " << std::endl;
@@ -95,6 +96,15 @@ void VMEngine::execute(const std::vector<TACInstruction>& instrs) {
 
         if (instr.op == "=" || instr.op == "ASSIGN") {
             memory[instr.result] = resolve(instr.arg1);
+            pc++;
+            continue;
+        }
+
+        // Unary minus: "-" with a single operand
+        if (instr.op == "-" && instr.arg2.empty()) {
+            VMValue v = resolve(instr.arg1);
+            if (v.type == VMValue::FLOAT) memory[instr.result] = VMValue(-v.float_val);
+            else memory[instr.result] = VMValue(static_cast<long long>(-v.int_val));
             pc++;
             continue;
         }
@@ -250,7 +260,20 @@ void VMEngine::execute(const std::vector<TACInstruction>& instrs) {
             continue;
         }
 
+        if (instr.op == "RECEIVE") {
+            size_t idx = std::stoul(instr.arg1.substr(3));
+            if (!args_stack.empty() && idx < args_stack.back().size()) {
+                memory[instr.result] = args_stack.back()[idx];
+            } else {
+                memory[instr.result] = VMValue(0LL);
+            }
+            pc++;
+            continue;
+        }
+
         if (instr.op == "CALL") {
+            args_stack.push_back(param_buffer);
+            param_buffer.clear();
             call_stack.push(pc + 1);
             pc = label_to_pc[instr.arg1];
             continue;
@@ -265,6 +288,7 @@ void VMEngine::execute(const std::vector<TACInstruction>& instrs) {
             }
             size_t return_pc = call_stack.top();
             call_stack.pop();
+            if (!args_stack.empty()) args_stack.pop_back();
             // Assign return value to call target
             if (return_pc > 0 && !instrs[return_pc - 1].result.empty()) {
                 memory[instrs[return_pc - 1].result] = return_register;

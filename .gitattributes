@@ -1,0 +1,5 @@
+# Files that Flex, Bison and make read must keep LF endings (WSL / Linux build)
+Makefile text eol=lf
+*.y text eol=lf
+*.l text eol=lf
+*.sh text eol=lf

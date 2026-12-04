@@ -1,0 +1,797 @@
+========================================
+        YaarLang Compiler (yaarc)       
+  Course: CS 4031 Compiler Construction 
+========================================
+Compiling: tests/valid/04_loops.yaar ...
+
+[RDP] Recursive-descent parser: program accepted (0 errors).
+[SUCCESS] Phase 1 Complete: 0 Syntax Errors Detected.
+
+========================================
+       ABSTRACT SYNTAX TREE (AST)       
+========================================
+ProgramNode (sun yaar ... khatam yaar)
+  IONode: bol yaar (Print)
+    Literal (string): --- For Loop Test ---
+  ForNode (ghoom yaar):
+    Init:
+      VarDecl: number i
+        InitExpr:
+          Literal (number): 1
+    Condition:
+      BinaryOp: <=
+        Variable: i
+        Literal (number): 5
+    Step:
+      AssignNode: i =
+        BinaryOp: +
+          Variable: i
+          Literal (number): 1
+    Body:
+      BlockNode {
+        IfNode (agar yaar):
+          Condition:
+            BinaryOp: ==
+              Variable: i
+              Literal (number): 3
+          Then:
+            BlockNode {
+              ContinueNode (agay chal yaar)
+            }
+        IONode: bol yaar (Print)
+          Variable: i
+      }
+  IONode: bol yaar (Print)
+    Literal (string): --- While Loop Test ---
+  VarDecl: number count
+    InitExpr:
+      Literal (number): 5
+  WhileNode (jab tak yaar):
+    Condition:
+      BinaryOp: >
+        Variable: count
+        Literal (number): 0
+    Body:
+      BlockNode {
+        IONode: bol yaar (Print)
+          Variable: count
+        AssignNode: count =
+          BinaryOp: -
+            Variable: count
+            Literal (number): 1
+        IfNode (agar yaar):
+          Condition:
+            BinaryOp: ==
+              Variable: count
+              Literal (number): 2
+          Then:
+            BlockNode {
+              BreakNode (bas kar yaar)
+            }
+      }
+  IONode: bol yaar (Print)
+    Literal (string): --- Do-While Loop Test ---
+  VarDecl: number k
+    InitExpr:
+      Literal (number): 1
+  DoWhileNode (chala yaar ... jab tak yaar):
+    BlockNode {
+      IONode: bol yaar (Print)
+        Variable: k
+      AssignNode: k =
+        BinaryOp: +
+          Variable: k
+          Literal (number): 1
+    }
+  Condition:
+    BinaryOp: <=
+      Variable: k
+      Literal (number): 3
+
+--- Starting Semantic Analysis & Type Checking ---
+>>> Semantic Analysis Successful: Zero Errors Detected. <<<
+
+========================================
+         SYMBOL TABLE DUMPS             
+========================================
+=== Scope Level 0 Symbol Table ===
+Name           Type      Kind        Line    Details
+-------------------------------------------------------
+k              number    Variable    24      
+count          number    Variable    13      
+
+=== Scope Level 1 Symbol Table ===
+Name           Type      Kind        Line    Details
+-------------------------------------------------------
+i              number    Variable    4       
+
+=== Scope Level 2 Symbol Table ===
+Name           Type      Kind        Line    Details
+-------------------------------------------------------
+
+=== Scope Level 3 Symbol Table ===
+Name           Type      Kind        Line    Details
+-------------------------------------------------------
+
+=== Scope Level 1 Symbol Table ===
+Name           Type      Kind        Line    Details
+-------------------------------------------------------
+
+=== Scope Level 2 Symbol Table ===
+Name           Type      Kind        Line    Details
+-------------------------------------------------------
+
+=== Scope Level 1 Symbol Table ===
+Name           Type      Kind        Line    Details
+-------------------------------------------------------
+
+[SUCCESS] Phase 2.1 Complete: Semantic Analysis & Type Safety Verified.
+
+--- Generating Three-Address Code (TAC) ---
+
+========================================
+      THREE-ADDRESS CODE (TAC / IR)     
+========================================
+main:
+    PRINT "--- For Loop Test ---"
+    i = 1
+L_for_start_0:
+    t0 = i <= 5
+    IF_FALSE t0 GOTO L_for_end_2
+    t1 = i == 3
+    IF_FALSE t1 GOTO L_else_3
+    GOTO L_for_step_1
+    GOTO L_endif_4
+L_else_3:
+L_endif_4:
+    PRINT i
+L_for_step_1:
+    t2 = i + 1
+    i = t2
+    GOTO L_for_start_0
+L_for_end_2:
+    PRINT "--- While Loop Test ---"
+    count = 5
+L_while_start_5:
+    t3 = count > 0
+    IF_FALSE t3 GOTO L_while_end_6
+    PRINT count
+    t4 = count - 1
+    count = t4
+    t5 = count == 2
+    IF_FALSE t5 GOTO L_else_7
+    GOTO L_while_end_6
+    GOTO L_endif_8
+L_else_7:
+L_endif_8:
+    GOTO L_while_start_5
+L_while_end_6:
+    PRINT "--- Do-While Loop Test ---"
+    k = 1
+L_dowhile_start_9:
+    PRINT k
+    t6 = k + 1
+    k = t6
+L_dowhile_cond_10:
+    t7 = k <= 3
+    IF_TRUE t7 GOTO L_dowhile_start_9
+L_dowhile_end_11:
+program_end:
+[SUCCESS] Phase 2.2 Complete: TAC Intermediate Code Generated.
+
+========================================================
+        DIRECTED ACYCLIC GRAPHS (one per basic block)    
+========================================================
+Block B0 (main)  - 3 TAC instructions, 0 shared sub-expression(s)
+  n0: const "--- For Loop Test ---"
+  n1: const 1   labels: i
+Block B1 (L_for_start_0)  - 3 TAC instructions, 0 shared sub-expression(s)
+  n0: leaf i
+  n1: const 5
+  n2: <=(n0, n1)   labels: t0
+Block B2  - 2 TAC instructions, 0 shared sub-expression(s)
+  n0: leaf i
+  n1: const 3
+  n2: ==(n0, n1)   labels: t1
+Block B3  - 1 TAC instructions, 0 shared sub-expression(s)
+  (no computations)
+Block B4  - 1 TAC instructions, 0 shared sub-expression(s)
+  (no computations)
+Block B5 (L_else_3)  - 1 TAC instructions, 0 shared sub-expression(s)
+  (no computations)
+Block B6 (L_endif_4)  - 2 TAC instructions, 0 shared sub-expression(s)
+  n0: leaf i
+Block B7 (L_for_step_1)  - 4 TAC instructions, 0 shared sub-expression(s)
+  n0: leaf i
+  n1: const 1
+  n2: +(n0, n1)   labels: t2, i
+Block B8 (L_for_end_2)  - 3 TAC instructions, 0 shared sub-expression(s)
+  n0: const "--- While Loop Test ---"
+  n1: const 5   labels: count
+Block B9 (L_while_start_5)  - 3 TAC instructions, 0 shared sub-expression(s)
+  n0: leaf count
+  n1: const 0
+  n2: >(n0, n1)   labels: t3
+Block B10  - 5 TAC instructions, 0 shared sub-expression(s)
+  n0: leaf count
+  n1: const 1
+  n2: -(n0, n1)   labels: t4, count
+  n3: const 2
+  n4: ==(n2, n3)   labels: t5
+Block B11  - 1 TAC instructions, 0 shared sub-expression(s)
+  (no computations)
+Block B12  - 1 TAC instructions, 0 shared sub-expression(s)
+  (no computations)
+Block B13 (L_else_7)  - 1 TAC instructions, 0 shared sub-expression(s)
+  (no computations)
+Block B14 (L_endif_8)  - 2 TAC instructions, 0 shared sub-expression(s)
+  (no computations)
+Block B15 (L_while_end_6)  - 3 TAC instructions, 0 shared sub-expression(s)
+  n0: const "--- Do-While Loop Test ---"
+  n1: const 1   labels: k
+Block B16 (L_dowhile_start_9)  - 4 TAC instructions, 0 shared sub-expression(s)
+  n0: leaf k
+  n1: const 1
+  n2: +(n0, n1)   labels: t6, k
+Block B17 (L_dowhile_cond_10)  - 3 TAC instructions, 0 shared sub-expression(s)
+  n0: leaf k
+  n1: const 3
+  n2: <=(n0, n1)   labels: t7
+Block B18 (L_dowhile_end_11)  - 1 TAC instructions, 0 shared sub-expression(s)
+  (no computations)
+Block B19 (program_end)  - 1 TAC instructions, 0 shared sub-expression(s)
+  (no computations)
+
+========================================================
+   DAG-BASED CODE GENERATION (abstract ISA, R0-R7)      
+========================================================
+Block B0 (main):
+    ; (nothing to compute)
+Block B1 (L_for_start_0):
+    LD   R0, i
+    SLE  R0, R0, #5
+    ST   t0, R0
+Block B2:
+    LD   R0, i
+    SEQ  R0, R0, #3
+    ST   t1, R0
+Block B3:
+    ; (nothing to compute)
+Block B4:
+    ; (nothing to compute)
+Block B5 (L_else_3):
+    ; (nothing to compute)
+Block B6 (L_endif_4):
+    ; (nothing to compute)
+Block B7 (L_for_step_1):
+    LD   R0, i
+    ADD  R0, R0, #1
+    ST   i, R0
+    ST   t2, R0
+Block B8 (L_for_end_2):
+    ; (nothing to compute)
+Block B9 (L_while_start_5):
+    LD   R0, count
+    SGT  R0, R0, #0
+    ST   t3, R0
+Block B10:
+    LD   R0, count
+    SUB  R0, R0, #1
+    ST   count, R0
+    ST   t4, R0
+    SEQ  R0, R0, #2
+    ST   t5, R0
+Block B11:
+    ; (nothing to compute)
+Block B12:
+    ; (nothing to compute)
+Block B13 (L_else_7):
+    ; (nothing to compute)
+Block B14 (L_endif_8):
+    ; (nothing to compute)
+Block B15 (L_while_end_6):
+    ; (nothing to compute)
+Block B16 (L_dowhile_start_9):
+    LD   R0, k
+    ADD  R0, R0, #1
+    ST   k, R0
+    ST   t6, R0
+Block B17 (L_dowhile_cond_10):
+    LD   R0, k
+    SLE  R0, R0, #3
+    ST   t7, R0
+Block B18 (L_dowhile_end_11):
+    ; (nothing to compute)
+Block B19 (program_end):
+    ; (nothing to compute)
+
+TAC instructions: 45   DAG-generated ALU/load/store instructions: 26
+
+========================================================
+   GLOBAL DATA-FLOW ANALYSIS (liveness + reaching defs)  
+========================================================
+B0 [instr 0..2] main:  succ: B1
+    USE={}  DEF={i}
+    live-in={}  live-out={i}
+    reaching definitions at entry: none
+B1 [instr 3..5] L_for_start_0:  succ: B8 B2
+    USE={i}  DEF={t0}
+    live-in={i}  live-out={i}
+    reaching definitions at entry: i<-{i2,i15} t0<-{entry,i4} t1<-{entry,i6} t2<-{entry,i14}
+B2 [instr 6..7]  succ: B5 B3
+    USE={i}  DEF={t1}
+    live-in={i}  live-out={i}
+    reaching definitions at entry: i<-{i2,i15} t0<-{i4} t1<-{entry,i6} t2<-{entry,i14}
+B3 [instr 8..8]  succ: B7
+    USE={}  DEF={}
+    live-in={i}  live-out={i}
+    reaching definitions at entry: i<-{i2,i15} t0<-{i4} t1<-{i6} t2<-{entry,i14}
+B4 [instr 9..9]  succ: B6
+    USE={}  DEF={}
+    live-in={i}  live-out={i}
+    reaching definitions at entry: none
+B5 [instr 10..10] L_else_3:  succ: B6
+    USE={}  DEF={}
+    live-in={i}  live-out={i}
+    reaching definitions at entry: i<-{i2,i15} t0<-{i4} t1<-{i6} t2<-{entry,i14}
+B6 [instr 11..12] L_endif_4:  succ: B7
+    USE={i}  DEF={}
+    live-in={i}  live-out={i}
+    reaching definitions at entry: i<-{entry,i2,i15} t0<-{entry,i4} t1<-{entry,i6} t2<-{entry,i14}
+B7 [instr 13..16] L_for_step_1:  succ: B1
+    USE={i}  DEF={i,t2}
+    live-in={i}  live-out={i}
+    reaching definitions at entry: i<-{entry,i2,i15} t0<-{entry,i4} t1<-{entry,i6} t2<-{entry,i14}
+B8 [instr 17..19] L_for_end_2:  succ: B9
+    USE={}  DEF={count}
+    live-in={}  live-out={count}
+    reaching definitions at entry: i<-{i2,i15} t0<-{i4} t1<-{entry,i6} t2<-{entry,i14}
+B9 [instr 20..22] L_while_start_5:  succ: B15 B10
+    USE={count}  DEF={t3}
+    live-in={count}  live-out={count}
+    reaching definitions at entry: count<-{entry,i19,i25} i<-{entry,i2,i15} t0<-{entry,i4} t1<-{entry,i6} t2<-{entry,i14} t3<-{entry,i21} t4<-{entry,i24} t5<-{entry,i26}
+B10 [instr 23..27]  succ: B13 B11
+    USE={count}  DEF={count,t4,t5}
+    live-in={count}  live-out={count}
+    reaching definitions at entry: count<-{entry,i19,i25} i<-{entry,i2,i15} t0<-{entry,i4} t1<-{entry,i6} t2<-{entry,i14} t3<-{i21} t4<-{entry,i24} t5<-{entry,i26}
+B11 [instr 28..28]  succ: B15
+    USE={}  DEF={}
+    live-in={}  live-out={}
+    reaching definitions at entry: count<-{i25} i<-{entry,i2,i15} t0<-{entry,i4} t1<-{entry,i6} t2<-{entry,i14} t3<-{i21} t4<-{i24} t5<-{i26}
+B12 [instr 29..29]  succ: B14
+    USE={}  DEF={}
+    live-in={count}  live-out={count}
+    reaching definitions at entry: none
+B13 [instr 30..30] L_else_7:  succ: B14
+    USE={}  DEF={}
+    live-in={count}  live-out={count}
+    reaching definitions at entry: count<-{i25} i<-{entry,i2,i15} t0<-{entry,i4} t1<-{entry,i6} t2<-{entry,i14} t3<-{i21} t4<-{i24} t5<-{i26}
+B14 [instr 31..32] L_endif_8:  succ: B9
+    USE={}  DEF={}
+    live-in={count}  live-out={count}
+    reaching definitions at entry: count<-{entry,i25} i<-{entry,i2,i15} t0<-{entry,i4} t1<-{entry,i6} t2<-{entry,i14} t3<-{entry,i21} t4<-{entry,i24} t5<-{entry,i26}
+B15 [instr 33..35] L_while_end_6:  succ: B16
+    USE={}  DEF={k}
+    live-in={}  live-out={k}
+    reaching definitions at entry: count<-{entry,i19,i25} i<-{entry,i2,i15} t0<-{entry,i4} t1<-{entry,i6} t2<-{entry,i14} t3<-{i21} t4<-{entry,i24} t5<-{entry,i26}
+B16 [instr 36..39] L_dowhile_start_9:  succ: B17
+    USE={k}  DEF={k,t6}
+    live-in={k}  live-out={k}
+    reaching definitions at entry: count<-{entry,i19,i25} i<-{entry,i2,i15} k<-{i35,i39} t0<-{entry,i4} t1<-{entry,i6} t2<-{entry,i14} t3<-{i21} t4<-{entry,i24} t5<-{entry,i26} t6<-{entry,i38} t7<-{entry,i41}
+B17 [instr 40..42] L_dowhile_cond_10:  succ: B16 B18
+    USE={k}  DEF={t7}
+    live-in={k}  live-out={k}
+    reaching definitions at entry: count<-{entry,i19,i25} i<-{entry,i2,i15} k<-{i39} t0<-{entry,i4} t1<-{entry,i6} t2<-{entry,i14} t3<-{i21} t4<-{entry,i24} t5<-{entry,i26} t6<-{i38} t7<-{entry,i41}
+B18 [instr 43..43] L_dowhile_end_11:  succ: B19
+    USE={}  DEF={}
+    live-in={}  live-out={}
+    reaching definitions at entry: count<-{entry,i19,i25} i<-{entry,i2,i15} k<-{i39} t0<-{entry,i4} t1<-{entry,i6} t2<-{entry,i14} t3<-{i21} t4<-{entry,i24} t5<-{entry,i26} t6<-{i38} t7<-{i41}
+B19 [instr 44..44] program_end:  succ:
+    USE={}  DEF={}
+    live-in={}  live-out={}
+    reaching definitions at entry: count<-{entry,i19,i25} i<-{entry,i2,i15} k<-{i39} t0<-{entry,i4} t1<-{entry,i6} t2<-{entry,i14} t3<-{i21} t4<-{entry,i24} t5<-{entry,i26} t6<-{i38} t7<-{i41}
+
+========================================
+      CONTROL FLOW GRAPH (CFG) BLOCKS   
+========================================
+
+[B0] (Block 0)
+  Predecessors: None
+  Successors:   B1 
+  Instructions:
+    main:
+        PRINT "--- For Loop Test ---"
+        i = 1
+
+[B1] (Block 1)
+  Predecessors: B0 B7 
+  Successors:   B8 B2 
+  Instructions:
+    L_for_start_0:
+        t0 = i <= 5
+        IF_FALSE t0 GOTO L_for_end_2
+
+[B2] (Block 2)
+  Predecessors: B1 
+  Successors:   B5 B3 
+  Instructions:
+        t1 = i == 3
+        IF_FALSE t1 GOTO L_else_3
+
+[B3] (Block 3)
+  Predecessors: B2 
+  Successors:   B7 
+  Instructions:
+        GOTO L_for_step_1
+
+[B4] (Block 4)
+  Predecessors: None
+  Successors:   B6 
+  Instructions:
+        GOTO L_endif_4
+
+[B5] (Block 5)
+  Predecessors: B2 
+  Successors:   B6 
+  Instructions:
+    L_else_3:
+
+[B6] (Block 6)
+  Predecessors: B4 B5 
+  Successors:   B7 
+  Instructions:
+    L_endif_4:
+        PRINT i
+
+[B7] (Block 7)
+  Predecessors: B3 B6 
+  Successors:   B1 
+  Instructions:
+    L_for_step_1:
+        t2 = i + 1
+        i = t2
+        GOTO L_for_start_0
+
+[B8] (Block 8)
+  Predecessors: B1 
+  Successors:   B9 
+  Instructions:
+    L_for_end_2:
+        PRINT "--- While Loop Test ---"
+        count = 5
+
+[B9] (Block 9)
+  Predecessors: B8 B14 
+  Successors:   B15 B10 
+  Instructions:
+    L_while_start_5:
+        t3 = count > 0
+        IF_FALSE t3 GOTO L_while_end_6
+
+[B10] (Block 10)
+  Predecessors: B9 
+  Successors:   B13 B11 
+  Instructions:
+        PRINT count
+        t4 = count - 1
+        count = t4
+        t5 = count == 2
+        IF_FALSE t5 GOTO L_else_7
+
+[B11] (Block 11)
+  Predecessors: B10 
+  Successors:   B15 
+  Instructions:
+        GOTO L_while_end_6
+
+[B12] (Block 12)
+  Predecessors: None
+  Successors:   B14 
+  Instructions:
+        GOTO L_endif_8
+
+[B13] (Block 13)
+  Predecessors: B10 
+  Successors:   B14 
+  Instructions:
+    L_else_7:
+
+[B14] (Block 14)
+  Predecessors: B12 B13 
+  Successors:   B9 
+  Instructions:
+    L_endif_8:
+        GOTO L_while_start_5
+
+[B15] (Block 15)
+  Predecessors: B9 B11 
+  Successors:   B16 
+  Instructions:
+    L_while_end_6:
+        PRINT "--- Do-While Loop Test ---"
+        k = 1
+
+[B16] (Block 16)
+  Predecessors: B15 B16 
+  Successors:   B16 B17 
+  Instructions:
+    L_dowhile_start_9:
+        PRINT k
+        t6 = k + 1
+        k = t6
+    L_dowhile_cond_10:
+        t7 = k <= 3
+        IF_TRUE t7 GOTO L_dowhile_start_9
+
+[B17] (Block 17)
+  Predecessors: B16 
+  Successors:   None (Exit)
+  Instructions:
+    L_dowhile_end_11:
+    program_end:
+
+========================================
+          GRAPHVIZ DOT EXPORT           
+========================================
+digraph CFG {
+  node [shape=box, fontname="Courier"];
+  B0 [label="B0\nmain:\n    PRINT \"--- For Loop Test ---\"\n    i = 1\n"];
+  B1 [label="B1\nL_for_start_0:\n    t0 = i <= 5\n    IF_FALSE t0 GOTO L_for_end_2\n"];
+  B2 [label="B2\n    t1 = i == 3\n    IF_FALSE t1 GOTO L_else_3\n"];
+  B3 [label="B3\n    GOTO L_for_step_1\n"];
+  B4 [label="B4\n    GOTO L_endif_4\n"];
+  B5 [label="B5\nL_else_3:\n"];
+  B6 [label="B6\nL_endif_4:\n    PRINT i\n"];
+  B7 [label="B7\nL_for_step_1:\n    t2 = i + 1\n    i = t2\n    GOTO L_for_start_0\n"];
+  B8 [label="B8\nL_for_end_2:\n    PRINT \"--- While Loop Test ---\"\n    count = 5\n"];
+  B9 [label="B9\nL_while_start_5:\n    t3 = count > 0\n    IF_FALSE t3 GOTO L_while_end_6\n"];
+  B10 [label="B10\n    PRINT count\n    t4 = count - 1\n    count = t4\n    t5 = count == 2\n    IF_FALSE t5 GOTO L_else_7\n"];
+  B11 [label="B11\n    GOTO L_while_end_6\n"];
+  B12 [label="B12\n    GOTO L_endif_8\n"];
+  B13 [label="B13\nL_else_7:\n"];
+  B14 [label="B14\nL_endif_8:\n    GOTO L_while_start_5\n"];
+  B15 [label="B15\nL_while_end_6:\n    PRINT \"--- Do-While Loop Test ---\"\n    k = 1\n"];
+  B16 [label="B16\nL_dowhile_start_9:\n    PRINT k\n    t6 = k + 1\n    k = t6\nL_dowhile_cond_10:\n    t7 = k <= 3\n    IF_TRUE t7 GOTO L_dowhile_start_9\n"];
+  B17 [label="B17\nL_dowhile_end_11:\nprogram_end:\n"];
+  B0 -> B1;
+  B1 -> B8;
+  B1 -> B2;
+  B2 -> B5;
+  B2 -> B3;
+  B3 -> B7;
+  B4 -> B6;
+  B5 -> B6;
+  B6 -> B7;
+  B7 -> B1;
+  B8 -> B9;
+  B9 -> B15;
+  B9 -> B10;
+  B10 -> B13;
+  B10 -> B11;
+  B11 -> B15;
+  B12 -> B14;
+  B13 -> B14;
+  B14 -> B9;
+  B15 -> B16;
+  B16 -> B16;
+  B16 -> B17;
+}
+
+
+========================================================
+           CODE OPTIMIZATION METRICS REPORT             
+========================================================
+Original Instructions:  45
+Optimized Instructions: 43
+Instructions Removed:   2
+Code Size Reduction:    4.44 %
+--------------------------------------------------------
+Peephole  - algebraic simplifications: 0
+Peephole  - strength reductions:       0
+Peephole  - jump/branch clean-ups:     2
+Loop opt  - invariants hoisted:        0
+DAG       - shared sub-expressions:    0
+Global    - constants propagated:      0
+Global    - dead definitions removed:  0
+--------------------------------------------------------
+
+--- Optimized Three-Address Code ---
+main:
+    PRINT "--- For Loop Test ---"
+    i = 1
+L_for_start_0:
+    t0 = i <= 5
+    IF_FALSE t0 GOTO L_for_end_2
+    t1 = i == 3
+    IF_FALSE t1 GOTO L_else_3
+    GOTO L_for_step_1
+L_else_3:
+L_endif_4:
+    PRINT i
+L_for_step_1:
+    t2 = i + 1
+    i = t2
+    GOTO L_for_start_0
+L_for_end_2:
+    PRINT "--- While Loop Test ---"
+    count = 5
+L_while_start_5:
+    t3 = count > 0
+    IF_FALSE t3 GOTO L_while_end_6
+    PRINT count
+    t4 = count - 1
+    count = t4
+    t5 = t4 == 2
+    IF_FALSE t5 GOTO L_else_7
+    GOTO L_while_end_6
+L_else_7:
+L_endif_8:
+    GOTO L_while_start_5
+L_while_end_6:
+    PRINT "--- Do-While Loop Test ---"
+    k = 1
+L_dowhile_start_9:
+    PRINT k
+    t6 = k + 1
+    k = t6
+L_dowhile_cond_10:
+    t7 = k <= 3
+    IF_TRUE t7 GOTO L_dowhile_start_9
+L_dowhile_end_11:
+program_end:
+
+========================================================
+         MIPS32 TARGET ASSEMBLY CODE (.asm)             
+========================================================
+# ========================================================
+#  MIPS32 Assembly generated by YaarLang Compiler (yaarc)
+#  Compatible with MARS 4.5 and SPIM Simulators
+#  Register allocation: linear scan ($t0-$t7, $s0-$s7)
+# ========================================================
+
+.data
+newline: .asciiz "\n"
+str_2: .asciiz "--- Do-While Loop Test ---"
+str_1: .asciiz "--- While Loop Test ---"
+str_0: .asciiz "--- For Loop Test ---"
+count: .word 0
+i: .word 0
+k: .word 0
+
+.text
+.globl main
+
+main:
+    la $a0, str_0
+    li $v0, 4
+    syscall
+    la $a0, newline
+    li $v0, 4
+    syscall
+    li $t8, 1
+    sw $t8, i
+L_for_start_0:
+    lw $t8, i
+    li $t9, 5
+    sle $t0, $t8, $t9
+    beqz $t0, L_for_end_2
+    lw $t8, i
+    li $t9, 3
+    seq $t0, $t8, $t9
+    beqz $t0, L_else_3
+    j L_for_step_1
+L_else_3:
+L_endif_4:
+    lw $a0, i
+    li $v0, 1
+    syscall
+    la $a0, newline
+    li $v0, 4
+    syscall
+L_for_step_1:
+    lw $t8, i
+    li $t9, 1
+    add $t0, $t8, $t9
+    move $t8, $t0
+    sw $t8, i
+    j L_for_start_0
+L_for_end_2:
+    la $a0, str_1
+    li $v0, 4
+    syscall
+    la $a0, newline
+    li $v0, 4
+    syscall
+    li $t8, 5
+    sw $t8, count
+L_while_start_5:
+    lw $t8, count
+    li $t9, 0
+    sgt $t0, $t8, $t9
+    beqz $t0, L_while_end_6
+    lw $a0, count
+    li $v0, 1
+    syscall
+    la $a0, newline
+    li $v0, 4
+    syscall
+    lw $t8, count
+    li $t9, 1
+    sub $t0, $t8, $t9
+    move $t8, $t0
+    sw $t8, count
+    li $t9, 2
+    seq $t1, $t0, $t9
+    beqz $t1, L_else_7
+    j L_while_end_6
+L_else_7:
+L_endif_8:
+    j L_while_start_5
+L_while_end_6:
+    la $a0, str_2
+    li $v0, 4
+    syscall
+    la $a0, newline
+    li $v0, 4
+    syscall
+    li $t8, 1
+    sw $t8, k
+L_dowhile_start_9:
+    lw $a0, k
+    li $v0, 1
+    syscall
+    la $a0, newline
+    li $v0, 4
+    syscall
+    lw $t8, k
+    li $t9, 1
+    add $t1, $t8, $t9
+    move $t8, $t1
+    sw $t8, k
+L_dowhile_cond_10:
+    lw $t8, k
+    li $t9, 3
+    sle $t1, $t8, $t9
+    bnez $t1, L_dowhile_start_9
+L_dowhile_end_11:
+program_end:
+    li $v0, 10
+    syscall
+
+
+========================================================
+   REGISTER ALLOCATION & INSTRUCTION COST REPORT        
+========================================================
+Allocator: linear scan, pool = $t0-$t7, $s0-$s7 ($t8/$t9 = scratch)
+Temporaries: 8   in registers: 8   spilled to memory: 0   registers used: 2
+
+Register assignment (temporary -> register):
+  t0    -> $t0    t1    -> $t0    t2    -> $t0    t3    -> $t0  
+  t4    -> $t0    t5    -> $t1    t6    -> $t1    t7    -> $t1  
+
+Cost model: reg-only op/li/move/branch = 1, lw/sw/la/jal = 2, mul = 3, div/rem = 6
+--------------------------------------------------------
+                            No reg-alloc  With reg-alloc
+Static instruction count    96            82
+Static instruction cost     138           107
+Cost reduction from register allocation: 22.46 %
+
+========================================================
+         YAARLANG RUNTIME VM EXECUTION OUTPUT           
+========================================================
+--- For Loop Test ---
+1
+2
+4
+5
+--- While Loop Test ---
+5
+4
+3
+--- Do-While Loop Test ---
+1
+2
+3
+========================================================
+
+[SUCCESS] All Compiler Phases Completed Successfully.
